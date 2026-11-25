@@ -71,6 +71,21 @@ da memória e do processador/GPU disponíveis.
 O frontend envia o texto do material selecionado ao backend para gerar as
 questões. Não coloque chaves ou credenciais no React.
 
+## Conectar a um banco Neon
+
+Crie um projeto PostgreSQL no [Neon Console](https://console.neon.tech/), copie
+a connection string com SSL habilitado e configure-a como `DATABASE_URL` no
+ambiente do backend. Não versione essa URL. O backend aceita as formas
+`postgres://` e `postgresql://` do Neon e seleciona o driver `psycopg` já
+instalado no projeto. Para desenvolvimento local, coloque a variável em
+`backend/.env`; em um host de backend, cadastre-a como variável secreta do
+serviço. O frontend não deve receber `DATABASE_URL`.
+
+> **Estado atual:** o projeto ainda não possui tabelas de domínio; a migração
+> `0001_initial_foundation` está vazia. Conectar a URL permite validar a
+> conectividade, mas não cria as tabelas nem conecta os cadastros do frontend
+> ao PostgreSQL. Isso exige modelagem/migração e endpoints de persistência.
+
 - **Swagger UI:** http://localhost:8000/docs
 - **ReDoc:** http://localhost:8000/redoc
 - **Liveness Probe:** http://localhost:8000/health
