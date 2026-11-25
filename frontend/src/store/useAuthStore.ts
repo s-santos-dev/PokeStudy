@@ -1,20 +1,17 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserProfile } from '@/types/domain';
-import { DEMO_USER } from '@/services/mocks/seedData';
-import { generateId } from '@/utils/cn';
-
-interface RegisteredAccount {
-  user: UserProfile;
-  passwordHash: string;
-}
+import { authApi, AuthSessionResponse } from '@/services/api/authApi';
 
 interface AuthState {
   user: UserProfile | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
-  accounts: RegisteredAccount[];
+  isInitializing: boolean;
+  sessionCheckStarted: boolean;
+  initializeSession: () => Promise<void>;
+  refreshCurrentSession: () => Promise<void>;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  loginWithDemo: () => Promise<void>;
   register: (data: {
     name: string;
     email: string;
@@ -22,103 +19,123 @@ interface AuthState {
     course?: string;
     institution?: string;
   }) => Promise<{ success: boolean; error?: string }>;
-  updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'course' | 'institution'>>) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+  updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'course' | 'institution'>>) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  acceptSession: (session: AuthSessionResponse) => void;
+  clearSession: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
+      accessToken: null,
       isAuthenticated: false,
-      accounts: [
-        {
-          user: DEMO_USER,
-          passwordHash: 'demo123',
-        },
-      ],
+      isInitializing: true,
+      sessionCheckStarted: false,
+
+      acceptSession: (session) => set({
+        user: session.user,
+        accessToken: session.access_token,
+        isAuthenticated: true,
+        isInitializing: false,
+        sessionCheckStarted: true,
+      }),
+
+      clearSession: () => set({
+        user: null,
+        accessToken: null,
+        isAuthenticated: false,
+        isInitializing: false,
+        sessionCheckStarted: true,
+      }),
+
+      initializeSession: async () => {
+        if (get().sessionCheckStarted) return;
+        set({ sessionCheckStarted: true });
+        if (!get().isAuthenticated) {
+          get().clearSession();
+          return;
+        }
+        try {
+          get().acceptSession(await authApi.refresh());
+        } catch {
+          get().clearSession();
+        }
+      },
+
+      refreshCurrentSession: async () => {
+        if (!get().isAuthenticated) return;
+        try {
+          get().acceptSession(await authApi.refresh());
+        } catch {
+          get().clearSession();
+        }
+      },
 
       login: async (email, password) => {
-        await new Promise((resolve) => setTimeout(resolve, 250));
-        const normalizedEmail = email.trim().toLowerCase();
-        const found = get().accounts.find(
-          (acc) => acc.user.email.toLowerCase() === normalizedEmail
-        );
-
-        if (!found) {
-          return {
-            success: false,
-            error: 'Conta não encontrada. Verifique o e-mail ou utilize a conta de demonstração.',
-          };
+        try {
+          get().acceptSession(await authApi.login(email, password));
+          return { success: true };
+        } catch (error) {
+          return { success: false, error: error instanceof Error ? error.message : 'Falha na autenticação.' };
         }
+      },
 
-        if (found.passwordHash !== password) {
-          return {
-            success: false,
-            error: 'Senha incorreta. Para a conta demo, utilize "demo123".',
-          };
+      register: async (data) => {
+        try {
+          get().acceptSession(await authApi.register({
+            name: data.name,
+            email: data.email,
+            password: data.password,
+            course: data.course || '',
+            institution: data.institution || '',
+          }));
+          return { success: true };
+        } catch (error) {
+          return { success: false, error: error instanceof Error ? error.message : 'Não foi possível concluir o cadastro.' };
         }
-
-        set({ user: found.user, isAuthenticated: true });
-        return { success: true };
       },
 
-      loginWithDemo: async () => {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        set({ user: DEMO_USER, isAuthenticated: true });
-      },
-
-      register: async ({ name, email, password, course, institution }) => {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-        const normalizedEmail = email.trim().toLowerCase();
-        const exists = get().accounts.some(
-          (acc) => acc.user.email.toLowerCase() === normalizedEmail
-        );
-
-        if (exists) {
-          return {
-            success: false,
-            error: 'Este e-mail já está cadastrado na plataforma.',
-          };
+      logout: async () => {
+        if (get().isAuthenticated) {
+          try {
+            await authApi.logout();
+          } catch {
+            // Always clear the local session even if the API is unreachable.
+          }
         }
-
-        const newUser: UserProfile = {
-          id: generateId('usr'),
-          name: name.trim(),
-          email: normalizedEmail,
-          course: course?.trim() || 'Graduação Universitária',
-          institution: institution?.trim() || 'Campus Acadêmico PokéStudy',
-          createdAt: new Date().toISOString(),
-        };
-
-        set((state) => ({
-          accounts: [...state.accounts, { user: newUser, passwordHash: password }],
-          user: newUser,
-          isAuthenticated: true,
-        }));
-
-        return { success: true };
+        get().clearSession();
       },
 
-      updateProfile: (updates) => {
-        set((state) => {
-          if (!state.user) return state;
-          const updatedUser = { ...state.user, ...updates };
-          return {
-            user: updatedUser,
-            accounts: state.accounts.map((acc) =>
-              acc.user.id === updatedUser.id ? { ...acc, user: updatedUser } : acc
-            ),
-          };
-        });
+      updateProfile: async (updates) => {
+        const { accessToken } = get();
+        if (!accessToken) throw new Error('Sua sessão expirou. Entre novamente.');
+        const user = await authApi.updateProfile(accessToken, updates);
+        set({ user });
       },
 
-      logout: () => {
-        set({ user: null, isAuthenticated: false });
+      changePassword: async (currentPassword, newPassword) => {
+        const { accessToken } = get();
+        if (!accessToken) throw new Error('Sua sessão expirou. Entre novamente.');
+        await authApi.changePassword(accessToken, currentPassword, newPassword);
+        get().clearSession();
       },
     }),
     {
       name: 'pokestudy-auth-storage',
+      version: 3,
+      migrate: () => ({
+        user: null,
+        accessToken: null,
+        isAuthenticated: false,
+        isInitializing: true,
+      }) as AuthState,
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+      }) as AuthState,
     }
   )
 );

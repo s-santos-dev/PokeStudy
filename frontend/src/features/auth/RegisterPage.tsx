@@ -24,10 +24,12 @@ const registerSchema = z
       .min(2, 'Informe seu curso ou área de estudo.'),
     password: z
       .string()
-      .min(6, 'A senha deve possuir no mínimo 6 caracteres.'),
+      .min(8, 'A senha deve possuir no mínimo 8 caracteres.')
+      .max(128, 'A senha deve possuir no máximo 128 caracteres.'),
     confirmPassword: z
       .string()
-      .min(6, 'Confirme sua senha.'),
+      .min(8, 'Confirme sua senha.')
+      .max(128, 'A senha deve possuir no máximo 128 caracteres.'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'As senhas informadas não coincidem.',
@@ -163,7 +165,7 @@ export const RegisterPage: React.FC = () => {
               <Input
                 label="Senha"
                 type="password"
-                placeholder="Mínimo 6 caracteres"
+                placeholder="Mínimo 8 caracteres"
                 error={errors.password?.message}
                 {...register('password')}
               />

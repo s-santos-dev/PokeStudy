@@ -3,11 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { LogIn, Sparkles, AlertCircle } from 'lucide-react';
+import { LogIn, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuthStore } from '@/store/useAuthStore';
-import { usePokemonStore } from '@/store/usePokemonStore';
 
 const loginSchema = z.object({
   email: z
@@ -16,17 +15,15 @@ const loginSchema = z.object({
     .email('Formato de e-mail inválido.'),
   password: z
     .string()
-    .min(6, 'A senha deve ter pelo menos 6 caracteres.'),
+    .min(8, 'A senha deve ter pelo menos 8 caracteres.'),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, loginWithDemo } = useAuthStore();
-  const { companion, selectPokemon } = usePokemonStore();
+  const { login } = useAuthStore();
   const [authError, setAuthError] = useState<string | null>(null);
-  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const {
     register,
@@ -47,17 +44,6 @@ export const LoginPage: React.FC = () => {
       setAuthError(result.error || 'Falha na autenticação.');
       return;
     }
-    navigate(companion ? '/app/dashboard' : '/onboarding');
-  };
-
-  const handleQuickDemoAccess = async () => {
-    setIsDemoLoading(true);
-    setAuthError(null);
-    await loginWithDemo();
-    if (!companion) {
-      selectPokemon('charmander', 'Charmander');
-    }
-    setIsDemoLoading(false);
     navigate('/app/dashboard');
   };
 
@@ -94,40 +80,6 @@ export const LoginPage: React.FC = () => {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="bg-white py-8 px-6 shadow-subtle rounded-2xl border border-slate-200 sm:px-8 space-y-6">
-          {/* Quick Demo Banner */}
-          <div className="p-4 rounded-xl bg-brand-50/80 border border-brand-200 space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-xs font-bold text-brand-900">
-                  Ambiente de Demonstração Rápido
-                </p>
-                <p className="text-xs text-brand-800 mt-0.5">
-                  E-mail: <code className="font-mono">demo@pokestudy.edu.br</code> • Senha:{' '}
-                  <code className="font-mono">demo123</code>
-                </p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              className="w-full"
-              isLoading={isDemoLoading}
-              leftIcon={<Sparkles className="w-4 h-4" />}
-              onClick={handleQuickDemoAccess}
-            >
-              Entrar Direto com Usuário de Demonstração
-            </Button>
-          </div>
-
-          <div className="relative flex py-1 items-center">
-            <div className="flex-grow border-t border-slate-200" />
-            <span className="flex-shrink mx-3 text-xs text-slate-500 font-medium">
-              ou entre com suas credenciais
-            </span>
-            <div className="flex-grow border-t border-slate-200" />
-          </div>
-
           {authError && (
             <div
               className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium flex items-start gap-2.5"

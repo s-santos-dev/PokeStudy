@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 from typing import List
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -60,6 +60,15 @@ class Settings(BaseSettings):
         if value.startswith("postgresql://"):
             return value.replace("postgresql://", "postgresql+psycopg://", 1)
         return value
+
+    @model_validator(mode="after")
+    def require_production_jwt_secret(self) -> "Settings":
+        if self.app_env.lower() in {"prod", "production"} and (
+            self.jwt_secret_key == "dev-secret-key-change-in-production-32bytes"
+            or len(self.jwt_secret_key) < 32
+        ):
+            raise ValueError("Configure JWT_SECRET_KEY com pelo menos 32 caracteres em produção.")
+        return self
 
 
 @lru_cache

@@ -4,13 +4,14 @@ from fastapi import APIRouter, HTTPException, status
 from app.core.dependencies import SettingsDep
 from app.integrations.ollama import OllamaUnavailableError, generate_activity
 from app.schemas.activity import ActivityGenerationRequest, GeneratedActivity
+from app.api.v1.endpoints.auth import CurrentUser
 
 router = APIRouter(prefix="/activities", tags=["Activities"])
 
 
 @router.post("/generate", response_model=GeneratedActivity)
 async def generate_study_activity(
-    request: ActivityGenerationRequest, settings: SettingsDep
+    request: ActivityGenerationRequest, settings: SettingsDep, _user: CurrentUser
 ) -> GeneratedActivity:
     """Gera questões com o modelo local configurado no Ollama."""
     if settings.ai_provider != "ollama":

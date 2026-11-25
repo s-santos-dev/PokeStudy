@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   User,
   Sparkles,
@@ -27,7 +27,8 @@ import {
 import { formatDateTime, cn } from '@/utils/cn';
 
 export const ProfilePage: React.FC = () => {
-  const { user, updateProfile } = useAuthStore();
+  const navigate = useNavigate();
+  const { user, updateProfile, changePassword } = useAuthStore();
   const { companion, getSpecies, updateNickname, selectPokemon } =
     usePokemonStore();
   const { totalXp, xpHistory } = useGamificationStore();
@@ -47,19 +48,56 @@ export const ProfilePage: React.FC = () => {
   const [institution, setInstitution] = useState(user?.institution || '');
   const [nickname, setNickname] = useState(companion?.nickname || '');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
 
-  const handleSaveProfile = (e: React.FormEvent) => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({
-      name: name.trim() || user?.name,
-      course: course.trim() || user?.course,
-      institution: institution.trim() || user?.institution,
-    });
-    if (nickname.trim()) {
-      updateNickname(nickname.trim());
+    setProfileError(null);
+    setIsSavingProfile(true);
+    try {
+      await updateProfile({
+        name: name.trim() || user?.name,
+        course: course.trim() || user?.course,
+        institution: institution.trim() || user?.institution,
+      });
+      if (nickname.trim()) {
+        updateNickname(nickname.trim());
+      }
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3000);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : 'Não foi possível salvar o perfil.');
+    } finally {
+      setIsSavingProfile(false);
     }
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError(null);
+    if (newPassword.length < 8) {
+      setPasswordError('A nova senha precisa ter pelo menos 8 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('A confirmação não corresponde à nova senha.');
+      return;
+    }
+    setIsChangingPassword(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      navigate('/login', { replace: true });
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : 'Não foi possível alterar a senha.');
+    } finally {
+      setIsChangingPassword(false);
+    }
   };
 
   const handleSwitchStarter = (id: StarterPokemonId) => {
@@ -265,6 +303,7 @@ export const ProfilePage: React.FC = () => {
               <span>Perfil atualizado com sucesso!</span>
             </div>
           )}
+          {profileError && <p role="alert" className="text-xs font-semibold text-red-700">{profileError}</p>}
 
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <Input
@@ -328,9 +367,25 @@ export const ProfilePage: React.FC = () => {
               variant="primary"
               className="w-full"
               leftIcon={<Save className="w-4 h-4" />}
+              isLoading={isSavingProfile}
             >
               Salvar Alterações do Perfil
             </Button>
+          </form>
+        </section>
+
+        <section className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-subtle space-y-4">
+          <div className="flex items-center gap-2.5">
+            <Shield className="w-5 h-5 text-brand-600" />
+            <h2 className="text-lg font-bold text-slate-900">Segurança da conta</h2>
+          </div>
+          <p className="text-xs text-slate-600">Ao trocar a senha, todas as sessões serão encerradas e você precisará entrar novamente.</p>
+          {passwordError && <p role="alert" className="text-xs font-semibold text-red-700">{passwordError}</p>}
+          <form onSubmit={handleChangePassword} className="space-y-3">
+            <Input label="Senha atual" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+            <Input label="Nova senha (mínimo 8 caracteres)" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={8} maxLength={128} />
+            <Input label="Confirmar nova senha" type="password" autoComplete="new-password" value={confirmNewPassword} onChange={(event) => setConfirmNewPassword(event.target.value)} required minLength={8} maxLength={128} />
+            <Button type="submit" variant="secondary" className="w-full" isLoading={isChangingPassword}>Alterar senha</Button>
           </form>
         </section>
 

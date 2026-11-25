@@ -1,4 +1,4 @@
-import { PokemonSpecies, StarterPokemonId, Subject, StudyContent, Activity, XPHistoryEntry, UserProfile } from '@/types/domain';
+import { PokemonSpecies, StarterPokemonId, Subject, StudyContent, Activity, XPHistoryEntry } from '@/types/domain';
 
 export const STARTER_POKEMON_CATALOG: Record<StarterPokemonId, PokemonSpecies> = {
   charmander: {
@@ -133,15 +133,6 @@ export const STARTER_POKEMON_CATALOG: Record<StarterPokemonId, PokemonSpecies> =
       },
     ],
   },
-};
-
-export const DEMO_USER: UserProfile = {
-  id: 'usr_demo_01',
-  name: 'Lucas Andrade',
-  email: 'demo@pokestudy.edu.br',
-  course: 'Engenharia de Computação',
-  institution: 'Universidade Federal Tecnológica',
-  createdAt: '2026-02-10T10:00:00.000Z',
 };
 
 export const INITIAL_SUBJECTS: Subject[] = [

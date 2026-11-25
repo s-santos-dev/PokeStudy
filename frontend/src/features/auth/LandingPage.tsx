@@ -19,16 +19,8 @@ import { cn } from '@/utils/cn';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated, loginWithDemo } = useAuthStore();
-  const { companion, selectPokemon } = usePokemonStore();
-
-  const handleQuickDemo = async () => {
-    await loginWithDemo();
-    if (!companion) {
-      selectPokemon('charmander', 'Charmander');
-    }
-    navigate('/app/dashboard');
-  };
+  const { isAuthenticated } = useAuthStore();
+  const { companion } = usePokemonStore();
 
   const starters = Object.values(STARTER_POKEMON_CATALOG);
 
@@ -118,13 +110,9 @@ export const LandingPage: React.FC = () => {
                   Começar Agora Gratuitamente
                 </Button>
               </Link>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={handleQuickDemo}
-              >
-                Explorar Conta Demo
-              </Button>
+              <Link to="/login">
+                <Button variant="outline" size="lg">Entrar na Plataforma</Button>
+              </Link>
             </div>
 
             <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 text-xs text-slate-300">
@@ -394,13 +382,6 @@ export const LandingPage: React.FC = () => {
             <Link to="/register" className="hover:text-white transition-colors">
               Cadastro
             </Link>
-            <button
-              type="button"
-              onClick={handleQuickDemo}
-              className="text-amber-400 hover:text-amber-300 font-semibold"
-            >
-              Acesso Demo Rápido
-            </button>
           </div>
         </div>
       </footer>

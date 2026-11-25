@@ -22,9 +22,10 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 ## Funcionalidades Entregues (Fases 1 a 7)
 
 1. **Landing Page Pública (`/`)**: Apresentação da proposta de valor, prévia interativa de questão, vitrine dos 3 Pokémon iniciais e acesso rápido de demonstração.
-2. **Autenticação Simulada (`/login` e `/register`)**:
-   - Cadastro com validação Zod e redirecionamento para o Onboarding Pokémon.
-   - Login com persistência de sessão e botão de acesso instantâneo com **Usuário de Demonstração** (`demo@pokestudy.edu.br` / `demo123`).
+2. **Autenticação via API (`/login` e `/register`)**:
+   - Cadastro e login no backend, com senha nunca persistida pelo navegador.
+   - Sessão restaurada ao reabrir o app, refresh token em cookie HttpOnly e logout que revoga a sessão.
+   - Perfil acadêmico sincronizado pela API e troca de senha com encerramento das outras sessões.
 3. **Onboarding — Laboratório Pokémon (`/onboarding`)**:
    - Seleção entre **Charmander** (Fogo), **Squirtle** (Água) e **Bulbasaur** (Planta), com definição de apelido opcional e visualização da linha evolutiva.
 4. **Dashboard Acadêmico (`/app/dashboard`)**:
@@ -73,6 +74,8 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 npm install
 
 # 2. Iniciar backend e Ollama (consulte ../backend/README.md)
+# Configure o banco PostgreSQL, aplique `alembic upgrade head` e mantenha a API ativa.
+# Para uma API hospedada fora do localhost, defina VITE_API_BASE_URL antes do build.
 
 # 3. Iniciar servidor de desenvolvimento
 npm run dev

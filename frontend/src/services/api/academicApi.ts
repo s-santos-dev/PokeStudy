@@ -1,6 +1,7 @@
 import { useAcademicStore } from '@/store/useAcademicStore';
 import { useGamificationStore } from '@/store/useGamificationStore';
 import { usePokemonStore } from '@/store/usePokemonStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import {
   Activity,
   ActivityDifficulty,
@@ -66,6 +67,8 @@ export const academicApi = {
     difficulty: ActivityDifficulty;
     format: QuestionFormat;
   }): Promise<Activity> => {
+    const accessToken = useAuthStore.getState().accessToken;
+    if (!accessToken) throw new Error('Sua sessão expirou. Entre novamente.');
     const { subjects, contents, createActivityFromQuestions } =
       useAcademicStore.getState();
     const subject = subjects.find((item) => item.id === params.subjectId);
@@ -78,7 +81,10 @@ export const academicApi = {
       `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'}/api/v1/activities/generate`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({
           subject_name: subject.name,
           content_title: content.title,

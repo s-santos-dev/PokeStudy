@@ -63,8 +63,8 @@ export const AppLayout: React.FC = () => {
     return () => clearTimeout(timer);
   }, [lastXpToast, dismissXpToast]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 

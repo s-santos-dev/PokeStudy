@@ -81,10 +81,22 @@ instalado no projeto. Para desenvolvimento local, coloque a variável em
 `backend/.env`; em um host de backend, cadastre-a como variável secreta do
 serviço. O frontend não deve receber `DATABASE_URL`.
 
-> **Estado atual:** o projeto ainda não possui tabelas de domínio; a migração
-> `0001_initial_foundation` está vazia. Conectar a URL permite validar a
-> conectividade, mas não cria as tabelas nem conecta os cadastros do frontend
-> ao PostgreSQL. Isso exige modelagem/migração e endpoints de persistência.
+> **Estado atual:** a migration de autenticação cria `users` e `auth_sessions`,
+> mas disciplinas, materiais e atividades ainda não têm tabelas. O frontend
+> continua salvando esses dados no `localStorage`.
+
+## Autenticação
+
+O backend oferece cadastro, login, consulta/edição do perfil, renovação e
+revogação de sessão, além de troca de senha. As senhas usam Argon2id; access
+tokens JWT expiram em 30 minutos e o refresh token fica em cookie `HttpOnly`,
+com rotação e revogação no banco. A migration `0002_user_authentication` cria
+`users` e `auth_sessions`.
+
+Em produção, defina `APP_ENV=production`, `JWT_SECRET_KEY` com pelo menos 32
+caracteres aleatórios e `CORS_ORIGINS` com a origem exata do frontend. Configure
+`VITE_API_BASE_URL` no build do frontend com a URL pública da API. Não reutilize
+a chave de desenvolvimento nem publique segredos no GitHub.
 
 - **Swagger UI:** http://localhost:8000/docs
 - **ReDoc:** http://localhost:8000/redoc
