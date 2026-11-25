@@ -1,0 +1,86 @@
+# PokéStudy Backend (FastAPI + PostgreSQL)
+
+API REST do **PokéStudy**, desenvolvida com Python 3.12+, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2, Argon2 e Pytest.
+
+---
+
+## Estrutura de Camadas (`backend/`)
+
+```text
+backend/
+├── app/
+│   ├── main.py              # Entrypoint FastAPI, CORS, Health Checks (/health, /health/ready)
+│   ├── api/v1/              # Roteadores e endpoints HTTP (/api/v1/*)
+│   ├── core/                # Configurações (Pydantic Settings), Database, Segurança, Exceções
+│   ├── models/              # Entidades SQLAlchemy 2.0
+│   ├── schemas/             # Contratos Pydantic v2 (entrada e saída)
+│   ├── repositories/        # Consultas e persistência no banco de dados
+│   ├── services/            # Regras de negócio, gamificação (XP) e orquestração
+│   ├── integrations/        # Abstrações de Provedores de IA e Storage de arquivos
+│   └── utils/               # Utilitários auxiliares
+├── migrations/              # Scripts de evolução de schema do Alembic
+├── tests/                   # Testes automatizados com Pytest e HTTPX TestClient
+├── scripts/                 # Scripts utilitários e seeds
+├── Dockerfile               # Container de produção/desenvolvimento do backend
+├── alembic.ini              # Configuração do Alembic
+└── pyproject.toml           # Dependências e metadados do projeto Python
+```
+
+---
+
+## Como Executar Localmente
+
+```bash
+cd backend
+
+# 1. Criar e ativar ambiente virtual
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+
+# 2. Instalar dependências e pacote de testes
+pip install -e ".[dev]"
+
+# 3. Copiar variáveis de ambiente
+cp .env.example .env
+
+# 4. Aplicar migrations no banco configurado
+alembic upgrade head
+
+# 5. Iniciar servidor FastAPI com hot-reload
+uvicorn app.main:app --reload --port 8000
+```
+
+## Geração de questões com Ollama
+
+O backend chama o Ollama local pela rota `POST /api/v1/activities/generate`.
+Instale o [Ollama](https://ollama.com/download), inicie o serviço e baixe o
+modelo configurado:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+No `backend/.env`, use `AI_PROVIDER=ollama`, `AI_BASE_URL=http://localhost:11434`,
+`AI_MODEL=qwen2.5:3b` e `AI_TIMEOUT_SECONDS=180`. Ao executar o backend em Docker
+Compose, o endereço padrão é `http://host.docker.internal:11434`; mantenha o
+Ollama ativo no computador hospedeiro. O primeiro download do modelo requer
+internet, mas inferências subsequentes rodam localmente. A velocidade depende
+da memória e do processador/GPU disponíveis.
+
+O frontend envia o texto do material selecionado ao backend para gerar as
+questões. Não coloque chaves ou credenciais no React.
+
+- **Swagger UI:** http://localhost:8000/docs
+- **ReDoc:** http://localhost:8000/redoc
+- **Liveness Probe:** http://localhost:8000/health
+- **Readiness Probe:** http://localhost:8000/health/ready
+
+---
+
+## Executando Testes Automatizados
+
+```bash
+cd backend
+pytest
+```

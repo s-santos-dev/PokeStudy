@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <rect width="160" height="160" rx="36" fill="#FFF7ED"/>
+  <circle cx="80" cy="84" r="52" fill="#FFEDD5"/>
+  <!-- Tail Flame -->
+  <path d="M124 96C134 86 138 70 128 58C123 68 117 70 116 80C115 88 118 94 124 96Z" fill="#EF4444"/>
+  <path d="M124 93C130 87 131 76 126 68C123 74 120 77 120 83C120 88 121 91 124 93Z" fill="#F59E0B"/>
+  <!-- Body -->
+  <ellipse cx="78" cy="98" rx="28" ry="32" fill="#F97316"/>
+  <ellipse cx="78" cy="102" rx="19" ry="23" fill="#FDE68A"/>
+  <!-- Head -->
+  <circle cx="78" cy="58" r="24" fill="#F97316"/>
+  <!-- Eyes -->
+  <ellipse cx="69" cy="55" rx="4" ry="5.5" fill="#0F172A"/>
+  <circle cx="68" cy="53" r="1.5" fill="#FFFFFF"/>
+  <ellipse cx="87" cy="55" rx="4" ry="5.5" fill="#0F172A"/>
+  <circle cx="86" cy="53" r="1.5" fill="#FFFFFF"/>
+  <!-- Smile -->
+  <path d="M72 67C75 70 81 70 84 67" stroke="#7C2D12" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Tail connector -->
+  <path d="M102 108C114 108 122 100 124 92" stroke="#F97316" stroke-width="10" stroke-linecap="round"/>
+</svg>
