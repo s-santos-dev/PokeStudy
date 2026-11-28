@@ -1,6 +1,10 @@
 [services.web]
 root = "frontend/"
 
+[[services.web.rewrites]]
+source = "/(.*)"
+destination = "/index.html"
+
 [services.api]
 root = "backend/"
 entrypoint = "app/main.py"
