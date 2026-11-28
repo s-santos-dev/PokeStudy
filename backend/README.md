@@ -51,25 +51,26 @@ alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Geração de questões com Ollama
+## Geração de questões com IA
 
-O backend chama o Ollama local pela rota `POST /api/v1/activities/generate`.
-Instale o [Ollama](https://ollama.com/download), inicie o serviço e baixe o
-modelo configurado:
+O backend chama o Google Gemini em nuvem pela rota
+`POST /api/v1/activities/generate`. Crie uma chave na
+[Google AI Studio](https://aistudio.google.com/apikey) e configure-a no ambiente
+do backend como `AI_API_KEY`. Os padrões são `AI_PROVIDER=gemini`,
+`AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`,
+`AI_MODEL=gemini-3.5-flash-lite` e `AI_TIMEOUT_SECONDS=180`.
 
-```bash
-ollama pull qwen2.5:3b
-```
+No Vercel, adicione `AI_API_KEY` como variável secreta para Production e faça um
+novo deploy. Nunca salve a chave no frontend ou no GitHub. O endpoint permanece
+protegido por autenticação. O plano gratuito tem limites de uso sujeitos a
+alteração e os termos atuais informam que dados enviados no free tier podem ser
+usados para melhorar produtos Google; confira os termos antes de enviar material
+confidencial.
 
-No `backend/.env`, use `AI_PROVIDER=ollama`, `AI_BASE_URL=http://localhost:11434`,
-`AI_MODEL=qwen2.5:3b` e `AI_TIMEOUT_SECONDS=180`. Ao executar o backend em Docker
-Compose, o endereço padrão é `http://host.docker.internal:11434`; mantenha o
-Ollama ativo no computador hospedeiro. O primeiro download do modelo requer
-internet, mas inferências subsequentes rodam localmente. A velocidade depende
-da memória e do processador/GPU disponíveis.
-
-O frontend envia o texto do material selecionado ao backend para gerar as
-questões. Não coloque chaves ou credenciais no React.
+O Ollama segue disponível para desenvolvimento local: configure
+`AI_PROVIDER=ollama`, `AI_BASE_URL=http://localhost:11434` e o modelo baixado no
+Ollama. Com Docker Compose, use `AI_BASE_URL=http://host.docker.internal:11434`.
+O texto do material vai do navegador ao backend e dali ao provedor configurado.
 
 ## Conectar a um banco Neon
 

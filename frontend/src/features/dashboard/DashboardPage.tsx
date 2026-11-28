@@ -54,7 +54,7 @@ export const DashboardPage: React.FC = () => {
             Painel Acadêmico
           </h1>
           <p className="text-sm text-slate-600 mt-0.5">
-            Gerencie suas disciplinas, pratique com questões geradas por IA local e evolua seu Pokémon.
+            Gerencie suas disciplinas, pratique com questões geradas por IA em nuvem e evolua seu Pokémon.
           </p>
         </div>
 

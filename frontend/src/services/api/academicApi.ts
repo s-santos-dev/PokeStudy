@@ -11,8 +11,8 @@ import {
 } from '@/types/domain';
 
 /**
- * Dados acadêmicos seguem no armazenamento local do MVP; a geração de questões
- * usa o backend FastAPI e o Ollama local.
+ * Dados acadêmicos são sincronizados com o backend; a geração de questões usa
+ * o provedor de IA em nuvem configurado no servidor.
  */
 export const academicApi = {
   getDashboardSummary: async () => {
@@ -102,7 +102,7 @@ export const academicApi = {
       throw new Error(
         payload?.detail ||
           payload?.error?.message ||
-          'Não foi possível gerar as questões. Verifique o backend e o Ollama.'
+          'Não foi possível gerar as questões. Verifique a disponibilidade da IA em nuvem.'
       );
     }
 

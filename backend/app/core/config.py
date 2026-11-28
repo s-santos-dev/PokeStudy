@@ -40,10 +40,10 @@ class Settings(BaseSettings):
     upload_dir: str = "storage/uploads"
     max_upload_size_mb: int = 20
 
-    ai_provider: str = "ollama"
+    ai_provider: str = "gemini"
     ai_api_key: str = ""
-    ai_base_url: str = "http://localhost:11434"
-    ai_model: str = "qwen2.5:3b"
+    ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    ai_model: str = "gemini-3.5-flash-lite"
     ai_timeout_seconds: int = 180
 
     @field_validator("cors_origins", mode="before")
