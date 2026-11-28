@@ -2,6 +2,7 @@
 
 import httpx
 import logging
+import json
 
 from app.core.config import Settings
 from app.schemas.activity import ActivityGenerationRequest, GeneratedActivity
@@ -130,13 +131,13 @@ async def _generate_with_xai(
                 # example, an unsupported field/schema). Log only that provider error,
                 # never the request body, which contains the student's study material.
                 try:
-                    provider_error = response.json().get("error", {}).get("message", "")
+                    provider_error = response.json()
                 except (ValueError, AttributeError):
-                    provider_error = ""
+                    provider_error = response.text[:500]
                 logger.error(
                     "xAI Responses API returned HTTP %s: %s",
                     response.status_code,
-                    provider_error[:500],
+                    json.dumps(provider_error, ensure_ascii=False)[:500],
                 )
                 response.raise_for_status()
             result = response.json()
