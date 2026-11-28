@@ -149,10 +149,10 @@ export const ActivityConfigPage: React.FC = () => {
         <Info className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
         <div className="text-xs text-emerald-950 space-y-1">
           <p className="font-bold">
-            Geração com IA em nuvem (Gemini)
+            Geração com IA em nuvem (Grok)
           </p>
           <p className="leading-relaxed">
-            O material selecionado é enviado ao backend e ao Google Gemini para criar as questões. No plano gratuito, o Google pode usar os dados enviados para melhorar seus produtos; evite materiais pessoais ou confidenciais. A IA pode errar: revise as respostas antes de estudar por elas.
+            O material selecionado é enviado ao backend e à API xAI/Grok para criar as questões. O uso da API pode gerar cobrança conforme sua conta; evite materiais pessoais ou confidenciais. A IA pode errar: revise as respostas antes de estudar por elas.
           </p>
         </div>
       </div>
@@ -161,7 +161,7 @@ export const ActivityConfigPage: React.FC = () => {
         <div role="alert" className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-900">
           <p className="font-bold">Não foi possível gerar a atividade</p>
           <p className="mt-1">{generateMutation.error.message}</p>
-          <p className="mt-2 text-xs">Se o erro persistir, o administrador precisa configurar a chave Gemini no backend.</p>
+          <p className="mt-2 text-xs">Se o erro persistir, o administrador precisa configurar XAI_API_KEY no backend/Vercel.</p>
         </div>
       )}
 

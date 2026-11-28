@@ -2,7 +2,7 @@
 
 O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes universitários. O estudante organiza suas disciplinas e materiais de estudo, gera atividades interativas com IA em nuvem e evolui seu companheiro Pokémon conforme acumula pontos de experiência (XP).
 
-> **IA de atividades:** a geração chama o backend FastAPI, que usa o Google Gemini em nuvem por padrão. É necessário configurar `AI_API_KEY` somente no backend. O Ollama continua disponível como opção de desenvolvimento local.
+> **IA de atividades:** a geração chama o backend FastAPI, que usa a API xAI/Grok em nuvem por padrão. É necessário configurar `AI_API_KEY` somente no backend. O Ollama continua disponível como opção de desenvolvimento local.
 
 ---
 
@@ -36,7 +36,7 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
    - CRUD completo (criar, listar, filtrar, editar e excluir) com escolha de cor e ícone temático.
 6. **Conteúdos de Estudo (`/app/subjects/:subjectId`)**:
    - Cadastro, leitura, edição e exclusão de resumos textuais, anotações de aula e upload demonstrativo validado de arquivos `.PDF`.
-7. **Configuração e Geração de Atividades com Gemini (`/app/activities/new`)**:
+7. **Configuração e Geração de Atividades com Grok (`/app/activities/new`)**:
    - Seleção de disciplina, material de referência, quantidade de questões (3 a 6), dificuldade (`Fácil`, `Médio`, `Difícil`) e formato (`Múltipla Escolha`, `Verdadeiro ou Falso`, `Discursiva`, `Misto`).
 8. **Resolução Interativa (`/app/activities/:activityId/play`)**:
    - Resolução passo a passo com bloqueio de avanço sem resposta, correção imediata, explicação pedagógica comentada e contabilização parcial de XP.

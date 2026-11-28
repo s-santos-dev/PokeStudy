@@ -53,19 +53,19 @@ uvicorn app.main:app --reload --port 8000
 
 ## Geração de questões com IA
 
-O backend chama o Google Gemini em nuvem pela rota
-`POST /api/v1/activities/generate`. Crie uma chave na
-[Google AI Studio](https://aistudio.google.com/apikey) e configure-a no ambiente
-do backend como `AI_API_KEY`. Os padrões são `AI_PROVIDER=gemini`,
-`AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`,
-`AI_MODEL=gemini-3.5-flash-lite` e `AI_TIMEOUT_SECONDS=180`.
+O backend chama a API xAI/Grok pela rota
+`POST /api/v1/activities/generate`. Crie uma chave no
+[Console da xAI](https://console.x.ai/) e configure-a no backend como
+`XAI_API_KEY`. Os padrões são `AI_PROVIDER=xai`,
+`AI_BASE_URL=https://api.x.ai/v1`, `AI_MODEL=grok-4.7` e
+`AI_TIMEOUT_SECONDS=180`.
 
-No Vercel, adicione `AI_API_KEY` como variável secreta para Production e faça um
+No Vercel, adicione `XAI_API_KEY` como variável secreta para Production e faça um
 novo deploy. Nunca salve a chave no frontend ou no GitHub. O endpoint permanece
-protegido por autenticação. O plano gratuito tem limites de uso sujeitos a
-alteração e os termos atuais informam que dados enviados no free tier podem ser
-usados para melhorar produtos Google; confira os termos antes de enviar material
-confidencial.
+protegido por autenticação. O uso da API pode gerar cobrança conforme os preços
+e limites vigentes da conta xAI; confira o painel de billing antes de usar.
+As chamadas usam `store=false` na Responses API para não guardar as conversas
+como respostas recuperáveis.
 
 O Ollama segue disponível para desenvolvimento local: configure
 `AI_PROVIDER=ollama`, `AI_BASE_URL=http://localhost:11434` e o modelo baixado no
