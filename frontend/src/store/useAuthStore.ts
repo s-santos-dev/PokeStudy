@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserProfile } from '@/types/domain';
 import { authApi, AuthSessionResponse } from '@/services/api/authApi';
+import { hydrateStudyState, resetStudyState } from '@/services/api/studyStateSync';
 
 interface AuthState {
   user: UserProfile | null;
@@ -22,34 +23,52 @@ interface AuthState {
   logout: () => Promise<void>;
   updateProfile: (updates: Partial<Pick<UserProfile, 'name' | 'course' | 'institution'>>) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
-  acceptSession: (session: AuthSessionResponse) => void;
+  acceptSession: (session: AuthSessionResponse, keepInitializing?: boolean) => void;
   clearSession: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set, get) => ({
+    (set, get) => {
+      const activateSession = async (
+        session: AuthSessionResponse,
+        keepInitializing = false
+      ) => {
+        get().acceptSession(session, keepInitializing);
+        try {
+          await hydrateStudyState(session.access_token, () => get().accessToken);
+          set({ isInitializing: false });
+        } catch (error) {
+          get().clearSession();
+          throw error;
+        }
+      };
+
+      return {
       user: null,
       accessToken: null,
       isAuthenticated: false,
       isInitializing: true,
       sessionCheckStarted: false,
 
-      acceptSession: (session) => set({
+      acceptSession: (session, keepInitializing = false) => set({
         user: session.user,
         accessToken: session.access_token,
         isAuthenticated: true,
-        isInitializing: false,
+        isInitializing: keepInitializing,
         sessionCheckStarted: true,
       }),
 
-      clearSession: () => set({
-        user: null,
-        accessToken: null,
-        isAuthenticated: false,
-        isInitializing: false,
-        sessionCheckStarted: true,
-      }),
+      clearSession: () => {
+        resetStudyState();
+        set({
+          user: null,
+          accessToken: null,
+          isAuthenticated: false,
+          isInitializing: false,
+          sessionCheckStarted: true,
+        });
+      },
 
       initializeSession: async () => {
         if (get().sessionCheckStarted) return;
@@ -59,7 +78,7 @@ export const useAuthStore = create<AuthState>()(
           return;
         }
         try {
-          get().acceptSession(await authApi.refresh());
+          await activateSession(await authApi.refresh(), true);
         } catch {
           get().clearSession();
         }
@@ -76,7 +95,7 @@ export const useAuthStore = create<AuthState>()(
 
       login: async (email, password) => {
         try {
-          get().acceptSession(await authApi.login(email, password));
+          await activateSession(await authApi.login(email, password));
           return { success: true };
         } catch (error) {
           return { success: false, error: error instanceof Error ? error.message : 'Falha na autenticação.' };
@@ -85,7 +104,7 @@ export const useAuthStore = create<AuthState>()(
 
       register: async (data) => {
         try {
-          get().acceptSession(await authApi.register({
+          await activateSession(await authApi.register({
             name: data.name,
             email: data.email,
             password: data.password,
@@ -122,7 +141,8 @@ export const useAuthStore = create<AuthState>()(
         await authApi.changePassword(accessToken, currentPassword, newPassword);
         get().clearSession();
       },
-    }),
+      };
+    },
     {
       name: 'pokestudy-auth-storage',
       version: 3,

@@ -157,7 +157,7 @@ export const DashboardPage: React.FC = () => {
             {totalXp} XP
           </p>
           <p className="mt-1 text-xs text-slate-600">
-            Sincronizado localmente
+            Sincronizado no banco de dados
           </p>
         </div>
       </section>

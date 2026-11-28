@@ -11,11 +11,6 @@ import {
   SubjectIconKey,
 } from '@/types/domain';
 import {
-  INITIAL_ACTIVITIES,
-  INITIAL_CONTENTS,
-  INITIAL_SUBJECTS,
-} from '@/services/mocks/seedData';
-import {
   evaluateAnswer,
   generateSimulatedQuestions,
 } from '@/services/mocks/activityGenerator';
@@ -94,9 +89,9 @@ interface AcademicState {
 export const useAcademicStore = create<AcademicState>()(
   persist(
     (set, get) => ({
-      subjects: INITIAL_SUBJECTS,
-      contents: INITIAL_CONTENTS,
-      activities: INITIAL_ACTIVITIES,
+      subjects: [],
+      contents: [],
+      activities: [],
 
       createSubject: ({ name, description, color, icon }) => {
         const newSubject: Subject = {

@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { XPHistoryEntry } from '@/types/domain';
-import { INITIAL_XP_HISTORY } from '@/services/mocks/seedData';
 import { calculateLevelFromXp } from '@/utils/gamification';
 import { generateId } from '@/utils/cn';
 
@@ -36,9 +35,9 @@ interface GamificationState {
 export const useGamificationStore = create<GamificationState>()(
   persist(
     (set, get) => ({
-      totalXp: 120, // Matches INITIAL_XP_HISTORY (80 + 40)
-      claimedActivityIds: ['act_demo_01', 'act_demo_02'],
-      xpHistory: INITIAL_XP_HISTORY,
+      totalXp: 0,
+      claimedActivityIds: [],
+      xpHistory: [],
       lastXpToast: null,
 
       awardActivityXp: ({ activityId, activityTitle, subjectName, xpAmount, reason }) => {
