@@ -154,8 +154,15 @@ async def _generate_with_xai(
             raise ValueError("A resposta do Grok não continha texto JSON.")
         return _validate_activity(content, request)
     except httpx.HTTPStatusError as exc:
-        if exc.response.status_code in {401, 403}:
-            message = "A xAI recusou XAI_API_KEY. Confira se a chave é válida e se sua conta tem acesso à API."
+        try:
+            provider_error = exc.response.json()
+        except ValueError:
+            provider_error = {}
+        provider_error_text = json.dumps(provider_error, ensure_ascii=False).lower()
+        if exc.response.status_code in {401, 403} or (
+            exc.response.status_code == 400 and "incorrect api key" in provider_error_text
+        ):
+            message = "A chave XAI_API_KEY foi recusada pela xAI. Crie uma chave de API em https://console.x.ai e atualize essa variável na Vercel."
         elif exc.response.status_code == 429:
             message = "A API Grok atingiu o limite de uso. Confira os limites e créditos da sua conta xAI."
         else:
