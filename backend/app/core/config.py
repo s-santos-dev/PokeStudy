@@ -1,9 +1,10 @@
 """Configurações globais da aplicação carregadas via variáveis de ambiente."""
 
 from functools import lru_cache
-from typing import List
+import json
+from typing import Annotated, List
 from pydantic import field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -31,7 +32,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
 
-    cors_origins: List[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    cors_origins: Annotated[List[str], NoDecode] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ]
 
     upload_dir: str = "storage/uploads"
     max_upload_size_mb: int = 20
@@ -45,7 +49,12 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: str | List[str]) -> List[str]:
-        if isinstance(v, str) and not v.startswith("["):
+        if isinstance(v, str):
+            if v.lstrip().startswith("["):
+                parsed = json.loads(v)
+                if isinstance(parsed, list):
+                    return parsed
+                raise ValueError("CORS_ORIGINS deve ser uma lista JSON ou texto separado por vírgulas.")
             return [i.strip() for i in v.split(",") if i.strip()]
         if isinstance(v, list):
             return v
