@@ -1,6 +1,7 @@
 """Geração de atividades por xAI/Grok em nuvem ou Ollama local."""
 
 import httpx
+import logging
 
 from app.core.config import Settings
 from app.schemas.activity import ActivityGenerationRequest, GeneratedActivity
@@ -8,6 +9,9 @@ from app.schemas.activity import ActivityGenerationRequest, GeneratedActivity
 
 class AIProviderUnavailableError(Exception):
     """O provedor de IA não respondeu ou não está configurado."""
+
+
+logger = logging.getLogger(__name__)
 
 
 def _build_prompt(request: ActivityGenerationRequest) -> str:
@@ -121,7 +125,20 @@ async def _generate_with_xai(
                 headers={"Authorization": f"Bearer {settings.xai_api_key}"},
                 json=payload,
             )
-            response.raise_for_status()
+            if response.is_error:
+                # xAI's response body contains the actionable validation detail (for
+                # example, an unsupported field/schema). Log only that provider error,
+                # never the request body, which contains the student's study material.
+                try:
+                    provider_error = response.json().get("error", {}).get("message", "")
+                except (ValueError, AttributeError):
+                    provider_error = ""
+                logger.error(
+                    "xAI Responses API returned HTTP %s: %s",
+                    response.status_code,
+                    provider_error[:500],
+                )
+                response.raise_for_status()
             result = response.json()
         content = result.get("output_text")
         if not content:
