@@ -1,8 +1,9 @@
-"""Geração de atividades por xAI/Grok em nuvem ou Ollama local."""
+"""Geração de atividades por Gemini em nuvem ou Ollama local."""
+
+import json
+import logging
 
 import httpx
-import logging
-import json
 
 from app.core.config import Settings
 from app.schemas.activity import ActivityGenerationRequest, GeneratedActivity
@@ -59,117 +60,108 @@ def _validate_activity(content: str, request: ActivityGenerationRequest) -> Gene
     return activity
 
 
-def _xai_response_schema() -> dict:
-    """Esquema estrito de JSON para a Responses API da xAI."""
+def _gemini_response_schema() -> dict:
+    """Esquema compatível com o responseSchema da Gemini GenerateContent API."""
     question_properties = {
-        "type": {"type": "string", "enum": ["multiple_choice", "true_false", "discursive"]},
-        "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
-        "prompt": {"type": "string"},
+        "type": {"type": "STRING", "enum": ["multiple_choice", "true_false", "discursive"]},
+        "difficulty": {"type": "STRING", "enum": ["easy", "medium", "hard"]},
+        "prompt": {"type": "STRING"},
         "options": {
-            "anyOf": [
-                {"type": "array", "items": {"type": "string"}},
-                {"type": "null"},
-            ],
+            "type": "ARRAY",
+            "items": {"type": "STRING"},
+            "nullable": True,
         },
-        "correct_answer": {"type": "string"},
-        "expected_keywords": {"type": "array", "items": {"type": "string"}},
-        "explanation": {"type": "string"},
+        "correct_answer": {"type": "STRING"},
+        "expected_keywords": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "explanation": {"type": "STRING"},
     }
     question_order = list(question_properties)
     return {
-        "type": "object",
+        "type": "OBJECT",
         "properties": {
             "questions": {
-                "type": "array",
+                "type": "ARRAY",
                 "items": {
-                    "type": "object",
+                    "type": "OBJECT",
                     "properties": question_properties,
                     "required": question_order,
-                    "additionalProperties": False,
+                    "propertyOrdering": question_order,
                 },
             }
         },
         "required": ["questions"],
-        "additionalProperties": False,
+        "propertyOrdering": ["questions"],
     }
 
 
-async def _generate_with_xai(
+async def _generate_with_gemini(
     request: ActivityGenerationRequest, settings: Settings
 ) -> GeneratedActivity:
-    if not settings.xai_api_key:
-        raise AIProviderUnavailableError("A chave da API Grok (XAI_API_KEY) não está configurada no backend.")
+    if not settings.ai_api_key:
+        raise AIProviderUnavailableError(
+            "A chave GEMINI_API_KEY não está configurada no backend/Vercel."
+        )
 
+    endpoint = (
+        f"{settings.ai_base_url.rstrip('/')}/models/"
+        f"{settings.ai_model}:generateContent"
+    )
     payload = {
-        "model": settings.ai_model,
-        "store": False,
-        "input": [
-            {
-                "role": "system",
-                "content": "Você é um professor cuidadoso. Gere questões fiéis ao material enviado.",
-            },
-            {"role": "user", "content": _build_prompt(request)},
-        ],
-        "text": {
-            "format": {
-                "type": "json_schema",
-                "name": "generated_activity",
-                "schema": _xai_response_schema(),
-                "strict": True,
-            }
+        "systemInstruction": {
+            "parts": [{"text": "Você é um professor cuidadoso. Gere questões fiéis ao material enviado."}]
+        },
+        "contents": [{"role": "user", "parts": [{"text": _build_prompt(request)}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "responseMimeType": "application/json",
+            "responseSchema": _gemini_response_schema(),
         },
     }
     try:
         async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
             response = await client.post(
-                f"{settings.ai_base_url.rstrip('/')}/responses",
-                headers={"Authorization": f"Bearer {settings.xai_api_key}"},
+                endpoint,
+                headers={"x-goog-api-key": settings.ai_api_key},
                 json=payload,
             )
             if response.is_error:
-                # xAI's response body contains the actionable validation detail (for
-                # example, an unsupported field/schema). Log only that provider error,
-                # never the request body, which contains the student's study material.
+                # Log provider diagnostics only, never the request with study material.
                 try:
-                    provider_error = response.json()
+                    provider_error = response.json().get("error", {})
                 except (ValueError, AttributeError):
-                    provider_error = response.text[:500]
+                    provider_error = {}
                 logger.error(
-                    "xAI Responses API returned HTTP %s: %s",
+                    "Gemini API returned HTTP %s: %s",
                     response.status_code,
                     json.dumps(provider_error, ensure_ascii=False)[:500],
                 )
                 response.raise_for_status()
             result = response.json()
-        content = result.get("output_text")
+        candidates = result.get("candidates", [])
+        content = "".join(
+            part.get("text", "")
+            for part in candidates[0].get("content", {}).get("parts", [])
+        ) if candidates else ""
         if not content:
-            content = next((
-                item.get("text", "")
-                for output in result["output"]
-                if output.get("type") == "message"
-                for item in output.get("content", [])
-                if item.get("type") == "output_text"
-            ), "")
-        if not content:
-            raise ValueError("A resposta do Grok não continha texto JSON.")
+            block_reason = result.get("promptFeedback", {}).get("blockReason")
+            if block_reason:
+                raise ValueError(f"O Gemini bloqueou o material ({block_reason}).")
+            raise ValueError("A resposta do Gemini não continha questões em JSON.")
         return _validate_activity(content, request)
     except httpx.HTTPStatusError as exc:
         try:
-            provider_error = exc.response.json()
+            provider_error = exc.response.json().get("error", {})
         except ValueError:
             provider_error = {}
-        provider_error_text = json.dumps(provider_error, ensure_ascii=False).lower()
-        if exc.response.status_code in {401, 403} or (
-            exc.response.status_code == 400 and "incorrect api key" in provider_error_text
-        ):
-            message = "A chave XAI_API_KEY foi recusada pela xAI. Crie uma chave de API em https://console.x.ai e atualize essa variável na Vercel."
+        if exc.response.status_code in {400, 401, 403}:
+            message = "A Gemini recusou a solicitação ou a chave. Confira GEMINI_API_KEY e as permissões no Google AI Studio."
         elif exc.response.status_code == 429:
-            message = "A API Grok atingiu o limite de uso. Confira os limites e créditos da sua conta xAI."
+            message = "A API Gemini atingiu o limite de uso. Confira a cota e o faturamento do projeto no Google AI Studio."
         else:
-            message = "A API Grok não conseguiu gerar uma resposta válida."
+            message = "A API Gemini não conseguiu gerar uma resposta válida."
         raise AIProviderUnavailableError(message) from exc
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
-        raise AIProviderUnavailableError("A API Grok não conseguiu gerar uma resposta válida.") from exc
+        raise AIProviderUnavailableError("A API Gemini não conseguiu gerar uma resposta válida.") from exc
 
 
 async def _generate_with_ollama(
@@ -205,8 +197,8 @@ async def generate_activity(
 ) -> GeneratedActivity:
     """Gera questões usando o provedor configurado exclusivamente no backend."""
     provider = settings.ai_provider.lower()
-    if provider in {"xai", "grok"}:
-        return await _generate_with_xai(request, settings)
+    if provider == "gemini":
+        return await _generate_with_gemini(request, settings)
     if provider == "ollama":
         return await _generate_with_ollama(request, settings)
     raise AIProviderUnavailableError(f"Provedor de IA desconhecido: {provider}.")

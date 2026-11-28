@@ -40,12 +40,12 @@ class Settings(BaseSettings):
     upload_dir: str = "storage/uploads"
     max_upload_size_mb: int = 20
 
-    ai_provider: str = "xai"
-    xai_api_key: str = Field(
-        default="", validation_alias=AliasChoices("XAI_API_KEY", "AI_API_KEY")
+    ai_provider: str = "gemini"
+    ai_api_key: str = Field(
+        default="", validation_alias=AliasChoices("GEMINI_API_KEY", "AI_API_KEY")
     )
-    ai_base_url: str = "https://api.x.ai/v1"
-    ai_model: str = "grok-4.7"
+    ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    ai_model: str = "gemini-3.8-flash"
     ai_timeout_seconds: int = 180
 
     @field_validator("cors_origins", mode="before")
