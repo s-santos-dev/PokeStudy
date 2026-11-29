@@ -20,16 +20,17 @@ integrantes.
 | Índice e análise EXPLAIN | Índice implementado; evidência manual pendente | Índices compostos em migration; obter EXPLAIN real antes/depois e guardar em `evidencias/`. |
 | IA real, contextual e protegida | Implementado no código | Endpoint Gemini exige sessão; chave só no backend; interface informa limites/erro. Confirmar chamada real em produção. |
 | README e instruções de execução | Atualizado | README raiz, front-end e backend descrevem stack, variáveis, limites e testes. |
-| Inicialização/migração na Vercel | Ajustada; novo deploy pendente | Migração removida do build porque o build não conecta ao Neon. A revisão 0004 já foi aplicada no Neon; o próximo deploy publicará o código compatível com esse esquema. |
+| Inicialização/migração na Vercel | Publicada e validada | Migração removida do build; revisão 0004 aplicada no Neon. Deploy `8344bb4` ficou Pronto e `/api/v1/health/ready` retornou `ready` com banco conectado. |
 | Testes e build | Passaram localmente | 11 testes backend; build de produção frontend. |
 | Histórico com integrantes diferentes | Depende da equipe | O histórico atual não prova commits de cada integrante. Cada pessoa deve registrar e explicar contribuições reais. |
 | Relatório e imagens identificadas | Estrutura pronta; capturas pendentes | Use [`evidencias/README.md`](./evidencias/README.md) e salve capturas reais da defesa. |
 
 ## Resultado
 
-O núcleo funcional e técnico foi implementado e tem testes locais. A revisão
-0004 foi aplicada e validada no Neon. Ainda é necessário publicar o código
-compatível e confirmar a prontidão da API em produção. Para a apresentação,
-também faltam saídas reais de EXPLAIN, uma chamada Gemini validada em produção,
-capturas reais do deploy e as contribuições de cada integrante. Essas evidências
-dependem do ambiente e da equipe e não podem ser fabricadas por automação local.
+O núcleo funcional e técnico foi implementado, testado e publicado. A revisão
+0004 foi aplicada e validada no Neon; o deploy `8344bb4` está pronto, a API
+conectou ao banco e a tela inicial foi conferida. Para a apresentação, ainda
+faltam anexar saídas reais de EXPLAIN, testar uma chamada Gemini em produção,
+guardar capturas do deploy e documentar as contribuições reais de cada
+integrante. Essas evidências dependem do ambiente e da equipe e não podem ser
+fabricadas por automação local.
