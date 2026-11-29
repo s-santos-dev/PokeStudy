@@ -76,11 +76,16 @@ def _safe_validation_summary(error: Exception) -> str:
     return str(error)[:300]
 
 
-def _gemini_response_schema() -> dict:
+def _gemini_response_schema(request: ActivityGenerationRequest) -> dict:
     """Esquema compatível com o responseSchema da Gemini GenerateContent API."""
+    allowed_types = (
+        ["multiple_choice", "true_false", "discursive"]
+        if request.question_format == "mixed"
+        else [request.question_format]
+    )
     question_properties = {
-        "type": {"type": "STRING", "enum": ["multiple_choice", "true_false", "discursive"]},
-        "difficulty": {"type": "STRING", "enum": ["easy", "medium", "hard"]},
+        "type": {"type": "STRING", "enum": allowed_types},
+        "difficulty": {"type": "STRING", "enum": [request.difficulty]},
         "prompt": {"type": "STRING"},
         "options": {
             "type": "ARRAY",
@@ -130,7 +135,7 @@ async def _generate_with_gemini(
         "generationConfig": {
             "temperature": 0.2,
             "responseMimeType": "application/json",
-            "responseSchema": _gemini_response_schema(),
+            "responseSchema": _gemini_response_schema(request),
         },
     }
     try:
