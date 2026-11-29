@@ -57,7 +57,7 @@ O backend chama a API Google Gemini pela rota
 `POST /api/v1/activities/generate`. Crie uma chave no
 [Google AI Studio](https://aistudio.google.com/apikey) e configure-a no backend como
 `GEMINI_API_KEY` (ou `AI_API_KEY` por compatibilidade). Os padrões são `AI_PROVIDER=gemini`,
-`AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`, `AI_MODEL=gemini-3.8-flash` e
+`AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`, `AI_MODEL=gemini-3.1-flash-lite` e
 `AI_TIMEOUT_SECONDS=180`.
 
 No Vercel, adicione `GEMINI_API_KEY` como variável secreta para Production e faça

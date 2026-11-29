@@ -1,5 +1,6 @@
 """Geração de atividades por Gemini em nuvem ou Ollama local."""
 
+import asyncio
 import json
 import logging
 
@@ -124,6 +125,15 @@ async def _generate_with_gemini(
                 headers={"x-goog-api-key": settings.ai_api_key},
                 json=payload,
             )
+            if response.status_code == 503:
+                # Gemini can be temporarily overloaded; one bounded retry reduces
+                # transient failures without keeping the user's request hanging.
+                await asyncio.sleep(1.0)
+                response = await client.post(
+                    endpoint,
+                    headers={"x-goog-api-key": settings.ai_api_key},
+                    json=payload,
+                )
             if response.is_error:
                 # Log provider diagnostics only, never the request with study material.
                 try:
@@ -157,6 +167,8 @@ async def _generate_with_gemini(
             message = "A Gemini recusou a solicitação ou a chave. Confira GEMINI_API_KEY e as permissões no Google AI Studio."
         elif exc.response.status_code == 429:
             message = "A API Gemini atingiu o limite de uso. Confira a cota e o faturamento do projeto no Google AI Studio."
+        elif exc.response.status_code == 503:
+            message = "O Gemini está temporariamente com alta demanda. Tente gerar a atividade novamente em alguns instantes."
         else:
             message = "A API Gemini não conseguiu gerar uma resposta válida."
         raise AIProviderUnavailableError(message) from exc

@@ -161,7 +161,7 @@ export const ActivityConfigPage: React.FC = () => {
         <div role="alert" className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm text-red-900">
           <p className="font-bold">Não foi possível gerar a atividade</p>
           <p className="mt-1">{generateMutation.error.message}</p>
-          <p className="mt-2 text-xs">Se o erro persistir, o administrador precisa configurar GEMINI_API_KEY no backend/Vercel.</p>
+          <p className="mt-2 text-xs">Se o problema continuar, confira a chave e a disponibilidade da API Gemini no backend.</p>
         </div>
       )}
 

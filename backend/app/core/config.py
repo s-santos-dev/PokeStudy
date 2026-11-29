@@ -45,7 +45,7 @@ class Settings(BaseSettings):
         default="", validation_alias=AliasChoices("GEMINI_API_KEY", "AI_API_KEY")
     )
     ai_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
-    ai_model: str = "gemini-3.8-flash"
+    ai_model: str = "gemini-3.1-flash-lite"
     ai_timeout_seconds: int = 180
 
     @field_validator("cors_origins", mode="before")
