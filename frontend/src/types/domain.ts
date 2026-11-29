@@ -13,28 +13,6 @@ export interface PokemonEvolutionStage {
   artFocus?: string;
 }
 
-export interface PokeApiEvolutionStageData {
-  speciesSlug: string;
-  name: string;
-  pokedexNumber: number;
-  canonicalEvolutionLevel: number | null;
-  evolutionTrigger: string | null;
-  types: string[];
-  heightMeters: number;
-  weightKg: number;
-  baseStats: {
-    hp: number;
-    attack: number;
-    defense: number;
-    speed: number;
-  };
-  officialArtworkUrl: string | null;
-}
-
-export interface EnrichedEvolutionStage extends PokemonEvolutionStage {
-  apiData?: PokeApiEvolutionStageData;
-}
-
 export interface PokemonSpecies {
   id: StarterPokemonId;
   name: string;

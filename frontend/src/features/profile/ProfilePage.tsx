@@ -7,13 +7,11 @@ import {
   CheckCircle2,
   Shield,
   Save,
-  Loader2,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePokemonStore } from '@/store/usePokemonStore';
 import { useGamificationStore } from '@/store/useGamificationStore';
 import { useAcademicStore } from '@/store/useAcademicStore';
-import { usePokemonEvolution } from '@/hooks/usePokemonEvolution';
 import { STARTER_POKEMON_CATALOG } from '@/services/mocks/seedData';
 import { StarterPokemonId } from '@/types/domain';
 import { PokemonCompanionCard } from '@/components/pokemon/PokemonCompanionCard';
@@ -36,12 +34,7 @@ export const ProfilePage: React.FC = () => {
 
   const species = getSpecies();
   const progress = getLevelProgress(totalXp);
-  const {
-    stages,
-    isLoading: isEvoLoading,
-    isError: isEvoError,
-    isFromApi,
-  } = usePokemonEvolution(species?.id);
+  const stages = species?.evolutions ?? [];
 
   const [name, setName] = useState(user?.name || '');
   const [course, setCourse] = useState(user?.course || '');
@@ -141,22 +134,6 @@ export const ProfilePage: React.FC = () => {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {isEvoLoading && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-xl">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Consultando PokéAPI...
-                </span>
-              )}
-              {isFromApi && (
-                <span className="text-xs font-bold text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1.5 rounded-xl">
-                  Dados via PokéAPI
-                </span>
-              )}
-              {isEvoError && !isFromApi && (
-                <span className="text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
-                  Modo offline (catálogo local)
-                </span>
-              )}
               <span className="text-xs font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">
                 Nível Atual: {progress.level} ({totalXp} XP)
               </span>
@@ -191,7 +168,7 @@ export const ProfilePage: React.FC = () => {
                     >
                       <img
                         src={evo.imageUrl}
-                        alt={evo.apiData?.name || evo.name}
+                        alt={evo.name}
                         className={cn(
                           'w-full h-full transition-all',
                           evo.imageFit === 'contain'
@@ -208,9 +185,6 @@ export const ProfilePage: React.FC = () => {
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                         Estágio {evo.stage}
-                        {evo.apiData?.pokedexNumber
-                          ? ` • #${String(evo.apiData.pokedexNumber).padStart(3, '0')}`
-                          : ''}
                       </span>
                       <span
                         className={cn(
@@ -225,24 +199,12 @@ export const ProfilePage: React.FC = () => {
                     </div>
 
                     <h3 className="mt-3 text-xl font-extrabold text-slate-900">
-                      {evo.apiData?.name || evo.name}
+                      {evo.name}
                     </h3>
                     <p className="text-xs font-semibold text-brand-700 mt-0.5">
                       Título: {evo.title}
                     </p>
 
-                    {evo.apiData?.types && evo.apiData.types.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {evo.apiData.types.map((typeName) => (
-                          <span
-                            key={typeName}
-                            className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700"
-                          >
-                            {typeName}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-slate-200/80 space-y-2">
@@ -250,34 +212,6 @@ export const ProfilePage: React.FC = () => {
                       Meta PokéStudy: Nv. {evo.minLevel} • {threshold?.minXp ?? 0} XP
                     </p>
 
-                    {evo.apiData && (
-                      <>
-                        <p className="text-xs text-slate-600">
-                          {evo.apiData.canonicalEvolutionLevel
-                            ? `PokéAPI: Evolui no Nv. ${evo.apiData.canonicalEvolutionLevel}`
-                            : 'PokéAPI: Forma inicial'}
-                          {` • ${evo.apiData.heightMeters} m • ${evo.apiData.weightKg} kg`}
-                        </p>
-                        <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] font-mono">
-                          <div className="bg-white rounded-lg border border-slate-200 py-1">
-                            <span className="block text-[10px] text-slate-500">HP</span>
-                            <span className="font-bold text-slate-900">{evo.apiData.baseStats.hp}</span>
-                          </div>
-                          <div className="bg-white rounded-lg border border-slate-200 py-1">
-                            <span className="block text-[10px] text-slate-500">ATK</span>
-                            <span className="font-bold text-slate-900">{evo.apiData.baseStats.attack}</span>
-                          </div>
-                          <div className="bg-white rounded-lg border border-slate-200 py-1">
-                            <span className="block text-[10px] text-slate-500">DEF</span>
-                            <span className="font-bold text-slate-900">{evo.apiData.baseStats.defense}</span>
-                          </div>
-                          <div className="bg-white rounded-lg border border-slate-200 py-1">
-                            <span className="block text-[10px] text-slate-500">VEL</span>
-                            <span className="font-bold text-slate-900">{evo.apiData.baseStats.speed}</span>
-                          </div>
-                        </div>
-                      </>
-                    )}
                   </div>
                 </div>
               );

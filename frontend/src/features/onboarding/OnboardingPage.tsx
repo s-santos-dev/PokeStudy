@@ -7,11 +7,9 @@ import {
   CheckCircle2,
   Sparkles,
   ArrowRight,
-  Loader2,
 } from 'lucide-react';
 import { STARTER_POKEMON_CATALOG } from '@/services/mocks/seedData';
 import { StarterPokemonId } from '@/types/domain';
-import { usePokemonEvolution } from '@/hooks/usePokemonEvolution';
 import { usePokemonStore } from '@/store/usePokemonStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Button } from '@/components/ui/Button';
@@ -31,11 +29,7 @@ export const OnboardingPage: React.FC = () => {
 
   const starters = Object.values(STARTER_POKEMON_CATALOG);
   const activePokemon = STARTER_POKEMON_CATALOG[selectedId];
-  const {
-    stages: selectedStages,
-    isLoading: isEvoLoading,
-    isFromApi,
-  } = usePokemonEvolution(selectedId);
+  const selectedStages = activePokemon.evolutions;
 
   const handleConfirmSelection = () => {
     setIsConfirming(true);
@@ -205,41 +199,9 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            {isEvoLoading ? (
-              <span className="inline-flex items-center gap-1.5 text-brand-700 font-medium">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Carregando cadeia evolutiva na PokéAPI...
-              </span>
-            ) : isFromApi ? (
-              <>
-                <span className="px-2 py-0.5 rounded-md bg-blue-50 text-brand-700 border border-blue-200 font-bold">
-                  PokéAPI
-                </span>
-                {selectedStages[0]?.apiData?.pokedexNumber && (
-                  <span className="font-mono font-bold text-slate-800">
-                    #{String(selectedStages[0].apiData.pokedexNumber).padStart(3, '0')}
-                  </span>
-                )}
-                {selectedStages[0]?.apiData?.types?.length ? (
-                  <span>
-                    • Tipos: <strong>{selectedStages[0].apiData.types.join(' / ')}</strong>
-                  </span>
-                ) : null}
-                <span>
-                  • Evolução canônica:{' '}
-                  <strong>
-                    {selectedStages
-                      .filter((s) => s.apiData?.canonicalEvolutionLevel)
-                      .map((s) => `${s.apiData?.name} (Nv. ${s.apiData?.canonicalEvolutionLevel})`)
-                      .join(' → ')}
-                  </strong>
-                </span>
-              </>
-            ) : (
-              <span>
-                Linha evolutiva: {selectedStages.map((s) => s.name).join(' → ')}
-              </span>
-            )}
+            <span>
+              Linha evolutiva: {selectedStages.map((s) => s.name).join(' → ')}
+            </span>
           </div>
         </div>
       </div>
