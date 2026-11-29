@@ -1,4 +1,4 @@
-# PokéStudy — Plataforma Educacional Gamificada (Frontend MVP)
+# PokéStudy — Plataforma Educacional Gamificada
 
 O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes universitários. O estudante organiza suas disciplinas e materiais de estudo, gera atividades interativas com IA em nuvem e evolui seu companheiro Pokémon conforme acumula pontos de experiência (XP).
 
@@ -19,7 +19,7 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 
 ---
 
-## Funcionalidades Entregues (Fases 1 a 7)
+## Funcionalidades
 
 1. **Landing Page Pública (`/`)**: Apresentação da proposta de valor, prévia interativa de questão, vitrine dos 3 Pokémon iniciais e acesso rápido de demonstração.
 2. **Autenticação via API (`/login` e `/register`)**:
@@ -35,7 +35,7 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 5. **Gerenciamento de Disciplinas (`/app/subjects`)**:
    - CRUD completo (criar, listar, filtrar, editar e excluir) com escolha de cor e ícone temático.
 6. **Conteúdos de Estudo (`/app/subjects/:subjectId`)**:
-   - Cadastro, leitura, edição e exclusão de resumos textuais, anotações de aula e upload demonstrativo validado de arquivos `.PDF`.
+   - Cadastro, leitura, edição e exclusão de resumos, anotações e metadados de arquivos `.PDF` validados. O texto de PDFs não é extraído automaticamente.
 7. **Configuração e Geração de Atividades com Gemini (`/app/activities/new`)**:
    - Seleção de disciplina, material de referência, quantidade de questões (3 a 6), dificuldade (`Fácil`, `Médio`, `Difícil`) e formato (`Múltipla Escolha`, `Verdadeiro ou Falso`, `Discursiva`, `Misto`).
 8. **Resolução Interativa (`/app/activities/:activityId/play`)**:
@@ -43,13 +43,13 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 9. **Resultado da Atividade (`/app/activities/:activityId/result`)**:
    - Resumo de acertos, erros, percentual de aproveitamento, XP conquistado, evolução do Pokémon e gabarito comentado questão a questão.
 10. **Perfil e Progressão (`/app/profile`)**:
-    - Edição de dados acadêmicos, roadmap dos 3 estágios evolutivos do Pokémon, troca opcional de companheiro, histórico detalhado de XP e histórico de atividades.
+    - Edição de dados acadêmicos, roadmap evolutivo, troca opcional de companheiro, histórico detalhado de XP e histórico de atividades.
 
 ---
 
 ## Regras do Sistema de Gamificação (`src/utils/gamification.ts`)
 
-| Evento | Recompensa |
+| Evento | Recompensa base |
 | :--- | :--- |
 | Questão **Fácil** correta | `+10 XP` |
 | Questão **Média** correta | `+20 XP` |
@@ -57,13 +57,16 @@ O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes
 | **Bônus de Conclusão** de Atividade | `+20 XP` |
 | Resposta incorreta | `0 XP` |
 
-### Tabela de Níveis e Evolução
+Questões corretas recebem XP adicional conforme o nível atual. A curva de níveis vai até o nível 100, com exigência crescente de XP.
 
-- **Nível 1**: `0 XP` (Estágio Inicial: Charmander / Squirtle / Bulbasaur)
-- **Nível 2**: `100 XP`
-- **Nível 3**: `250 XP` (1ª Evolução: Charmeleon / Wartortle / Ivysaur)
-- **Nível 4**: `450 XP`
-- **Nível 5**: `700 XP` (Evolução Final: Charizard / Blastoise / Venusaur)
+### Níveis e Evolução
+
+- **Nível 1**: `0 XP` — estágio inicial (Charmander / Squirtle / Bulbasaur).
+- **Nível 5**: `700 XP` — segunda forma (Charmeleon / Wartortle / Ivysaur).
+- **Nível 10**: `2.700 XP` — forma final (Charizard / Blastoise / Venusaur).
+- **Nível máximo**: `100` (`252.450 XP`).
+
+Os marcos de evolução são regras do PokéStudy e não dependem de serviços externos.
 
 ---
 

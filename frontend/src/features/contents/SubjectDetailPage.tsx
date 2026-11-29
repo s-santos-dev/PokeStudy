@@ -464,7 +464,7 @@ export const SubjectDetailPage: React.FC = () => {
                 </div>
               )}
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Nota de transparência (MVP Frontend): O arquivo PDF é validado e armazenado nos metadados locais da sessão. Não há extração nem processamento real por servidor de IA nesta etapa.
+                Sobre o PDF: o arquivo é validado e seus metadados ficam associados ao material. O texto do documento não é extraído automaticamente; informe um resumo ou ementa para servir de base às questões.
               </p>
             </div>
           )}

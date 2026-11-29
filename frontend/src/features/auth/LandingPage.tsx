@@ -372,8 +372,8 @@ export const LandingPage: React.FC = () => {
               alt="PokéStudy"
               className="w-6 h-6"
             />
-            <span className="font-bold text-white">PokéStudy MVP</span>
-            <span>— Demonstração interativa da plataforma educacional</span>
+            <span className="font-bold text-white">PokéStudy</span>
+            <span>— Plataforma acadêmica gamificada</span>
           </div>
           <div className="flex items-center gap-4">
             <Link to="/login" className="hover:text-white transition-colors">
