@@ -120,44 +120,83 @@ async def _generate_with_gemini(
     }
     try:
         async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
-            response = await client.post(
-                endpoint,
-                headers={"x-goog-api-key": settings.ai_api_key},
-                json=payload,
-            )
-            if response.status_code == 503:
-                # Gemini can be temporarily overloaded; one bounded retry reduces
-                # transient failures without keeping the user's request hanging.
-                await asyncio.sleep(1.0)
+            # Structured output can still violate cross-field rules (for example,
+            # a multiple-choice item with no options). Give Gemini one repair turn.
+            repair_hint = ""
+            previous_output = ""
+            for attempt in range(2):
+                current_payload = payload
+                if repair_hint:
+                    current_payload = {
+                        **payload,
+                        "contents": [
+                            *payload["contents"],
+                            {"role": "model", "parts": [{"text": previous_output}]},
+                            {
+                                "role": "user",
+                                "parts": [
+                                    {
+                                        "text": f"{repair_hint} Corrija a resposta anterior e retorne somente o JSON completo no formato solicitado."
+                                    }
+                                ],
+                            },
+                        ],
+                    }
                 response = await client.post(
                     endpoint,
                     headers={"x-goog-api-key": settings.ai_api_key},
-                    json=payload,
+                    json=current_payload,
                 )
-            if response.is_error:
-                # Log provider diagnostics only, never the request with study material.
-                try:
-                    provider_error = response.json().get("error", {})
-                except (ValueError, AttributeError):
-                    provider_error = {}
-                logger.error(
-                    "Gemini API returned HTTP %s: %s",
-                    response.status_code,
-                    json.dumps(provider_error, ensure_ascii=False)[:500],
-                )
-                response.raise_for_status()
-            result = response.json()
-        candidates = result.get("candidates", [])
-        content = "".join(
-            part.get("text", "")
-            for part in candidates[0].get("content", {}).get("parts", [])
-        ) if candidates else ""
-        if not content:
-            block_reason = result.get("promptFeedback", {}).get("blockReason")
-            if block_reason:
-                raise ValueError(f"O Gemini bloqueou o material ({block_reason}).")
-            raise ValueError("A resposta do Gemini não continha questões em JSON.")
-        return _validate_activity(content, request)
+                if response.status_code == 503:
+                    # Gemini can be temporarily overloaded; one bounded retry reduces
+                    # transient failures without keeping the user's request hanging.
+                    await asyncio.sleep(1.0)
+                    response = await client.post(
+                        endpoint,
+                        headers={"x-goog-api-key": settings.ai_api_key},
+                        json=current_payload,
+                    )
+                if response.is_error:
+                    # Log provider diagnostics only, never the request with study material.
+                    try:
+                        provider_error = response.json().get("error", {})
+                    except (ValueError, AttributeError):
+                        provider_error = {}
+                    logger.error(
+                        "Gemini API returned HTTP %s: %s",
+                        response.status_code,
+                        json.dumps(provider_error, ensure_ascii=False)[:500],
+                    )
+                    response.raise_for_status()
+                result = response.json()
+                candidates = result.get("candidates", [])
+                content = "".join(
+                    part.get("text", "")
+                    for part in candidates[0].get("content", {}).get("parts", [])
+                ) if candidates else ""
+                if not content:
+                    block_reason = result.get("promptFeedback", {}).get("blockReason")
+                    if block_reason:
+                        raise ValueError(f"O Gemini bloqueou o material ({block_reason}).")
+                    validation_error = ValueError("A resposta do Gemini não continha questões em JSON.")
+                else:
+                    previous_output = content
+                    try:
+                        return _validate_activity(content, request)
+                    except (ValueError, json.JSONDecodeError) as exc:
+                        validation_error = exc
+                if attempt == 0:
+                    repair_hint = (
+                        "A resposta anterior não passou na validação: "
+                        f"{str(validation_error)[:300]}. Gere novamente todas as questões, "
+                        "respeitando exatamente quantidade, dificuldade, formato e campos obrigatórios."
+                    )
+                    logger.warning(
+                        "Gemini output failed activity validation (%s); requesting one repair",
+                        type(validation_error).__name__,
+                    )
+                else:
+                    raise validation_error
     except httpx.HTTPStatusError as exc:
         try:
             provider_error = exc.response.json().get("error", {})
