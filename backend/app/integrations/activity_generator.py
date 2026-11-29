@@ -61,6 +61,21 @@ def _validate_activity(content: str, request: ActivityGenerationRequest) -> Gene
     return activity
 
 
+def _safe_validation_summary(error: Exception) -> str:
+    """Summarize validation failures without logging generated question text."""
+    errors = getattr(error, "errors", None)
+    if callable(errors):
+        try:
+            details = errors(include_input=False, include_context=False)
+            return "; ".join(
+                f"{'.'.join(str(part) for part in item.get('loc', ())) or 'activity'}: {item.get('type', 'invalid')}"
+                for item in details
+            )[:500]
+        except TypeError:
+            return type(error).__name__
+    return str(error)[:300]
+
+
 def _gemini_response_schema() -> dict:
     """Esquema compatível com o responseSchema da Gemini GenerateContent API."""
     question_properties = {
@@ -186,14 +201,15 @@ async def _generate_with_gemini(
                     except (ValueError, json.JSONDecodeError) as exc:
                         validation_error = exc
                 if attempt == 0:
+                    safe_summary = _safe_validation_summary(validation_error)
                     repair_hint = (
                         "A resposta anterior não passou na validação: "
-                        f"{str(validation_error)[:300]}. Gere novamente todas as questões, "
+                        f"{safe_summary}. Gere novamente todas as questões, "
                         "respeitando exatamente quantidade, dificuldade, formato e campos obrigatórios."
                     )
                     logger.warning(
                         "Gemini output failed activity validation (%s); requesting one repair",
-                        type(validation_error).__name__,
+                        safe_summary,
                     )
                 else:
                     raise validation_error
