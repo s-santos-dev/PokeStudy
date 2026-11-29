@@ -16,6 +16,7 @@ import {
 } from '@/services/mocks/activityGenerator';
 import {
   ACTIVITY_COMPLETION_BONUS_XP,
+  calculateLevelFromXp,
   getDifficultyLabel,
   getQuestionXpReward,
 } from '@/utils/gamification';
@@ -275,7 +276,14 @@ export const useAcademicStore = create<AcademicState>()(
         }
 
         const isCorrect = evaluateAnswer(targetQuestion, userAnswer);
-        const xpEarned = getQuestionXpReward(targetQuestion.difficulty, isCorrect);
+        const currentLevel = calculateLevelFromXp(
+          useGamificationStore.getState().totalXp
+        );
+        const xpEarned = getQuestionXpReward(
+          targetQuestion.difficulty,
+          isCorrect,
+          currentLevel
+        );
 
         const updatedQuestions = activity.questions.map((q) =>
           q.id === questionId

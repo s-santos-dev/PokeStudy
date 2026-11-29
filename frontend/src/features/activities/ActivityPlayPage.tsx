@@ -8,9 +8,14 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { useAcademicStore } from '@/store/useAcademicStore';
+import { useGamificationStore } from '@/store/useGamificationStore';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
-import { getDifficultyLabel, getQuestionXpReward } from '@/utils/gamification';
+import {
+  calculateLevelFromXp,
+  getDifficultyLabel,
+  getQuestionXpReward,
+} from '@/utils/gamification';
 import { cn } from '@/utils/cn';
 
 export const ActivityPlayPage: React.FC = () => {
@@ -24,6 +29,8 @@ export const ActivityPlayPage: React.FC = () => {
     advanceActivityQuestion,
     completeActivity,
   } = useAcademicStore();
+  const totalXp = useGamificationStore((state) => state.totalXp);
+  const currentLevel = calculateLevelFromXp(totalXp);
 
   const activity = activities.find((a) => a.id === activityId);
   const subject = subjects.find((s) => s.id === activity?.subjectId);
@@ -131,7 +138,7 @@ export const ActivityPlayPage: React.FC = () => {
           </span>
 
           <span className="text-xs font-mono font-semibold text-slate-500">
-            Valor: +{getQuestionXpReward(currentQuestion.difficulty, true)} XP
+            Valor: +{getQuestionXpReward(currentQuestion.difficulty, true, currentLevel)} XP
           </span>
         </div>
 

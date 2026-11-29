@@ -9,38 +9,46 @@ import {
   Award,
 } from 'lucide-react';
 import { useAcademicStore } from '@/store/useAcademicStore';
+import { useGamificationStore } from '@/store/useGamificationStore';
 import { academicApi } from '@/services/api/academicApi';
 import {
   ActivityDifficulty,
   QuestionFormat,
 } from '@/types/domain';
 import { Button } from '@/components/ui/Button';
-import { XP_REWARDS, ACTIVITY_COMPLETION_BONUS_XP } from '@/utils/gamification';
+import {
+  ACTIVITY_COMPLETION_BONUS_XP,
+  DIFFICULTY_UNLOCK_LEVEL,
+  getHighestUnlockedDifficulty,
+  getLevelProgress,
+  getQuestionXpReward,
+  isDifficultyUnlocked,
+} from '@/utils/gamification';
 import { cn } from '@/utils/cn';
 
 const DIFFICULTY_OPTIONS: {
   value: ActivityDifficulty;
   label: string;
-  xp: number;
   desc: string;
+  unlockLevel: number;
 }[] = [
   {
     value: 'easy',
     label: 'Fácil',
-    xp: XP_REWARDS.easy,
-    desc: 'Conceitos fundamentais e revisão direta (+10 XP/questão)',
+    desc: 'Conceitos fundamentais e revisão direta',
+    unlockLevel: DIFFICULTY_UNLOCK_LEVEL.easy,
   },
   {
     value: 'medium',
     label: 'Médio',
-    xp: XP_REWARDS.medium,
-    desc: 'Aplicação analítica e comparação de propriedades (+20 XP/questão)',
+    desc: 'Aplicação analítica e comparação de propriedades',
+    unlockLevel: DIFFICULTY_UNLOCK_LEVEL.medium,
   },
   {
     value: 'hard',
     label: 'Difícil',
-    xp: XP_REWARDS.hard,
-    desc: 'Domínio aprofundado e casos de borda (+30 XP/questão)',
+    desc: 'Domínio aprofundado e casos de borda',
+    unlockLevel: DIFFICULTY_UNLOCK_LEVEL.hard,
   },
 ];
 
@@ -75,6 +83,8 @@ export const ActivityConfigPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { subjects, contents } = useAcademicStore();
+  const totalXp = useGamificationStore((state) => state.totalXp);
+  const currentLevel = getLevelProgress(totalXp).level;
 
   const initialSubjectId =
     searchParams.get('subjectId') || subjects[0]?.id || '';
@@ -86,7 +96,9 @@ export const ActivityConfigPage: React.FC = () => {
   const [contentId, setContentId] = useState(initialContentId);
 
   const [questionCount, setQuestionCount] = useState<number>(3);
-  const [difficulty, setDifficulty] = useState<ActivityDifficulty>('medium');
+  const [difficulty, setDifficulty] = useState<ActivityDifficulty>(() =>
+    getHighestUnlockedDifficulty(currentLevel)
+  );
   const [format, setFormat] = useState<QuestionFormat>('multiple_choice');
 
   useEffect(() => {
@@ -95,6 +107,12 @@ export const ActivityConfigPage: React.FC = () => {
       setContentId(subContents[0]?.id || '');
     }
   }, [subjectId, contents, contentId]);
+
+  useEffect(() => {
+    if (!isDifficultyUnlocked(difficulty, currentLevel)) {
+      setDifficulty(getHighestUnlockedDifficulty(currentLevel));
+    }
+  }, [currentLevel, difficulty]);
 
   const generateMutation = useMutation({
     mutationFn: academicApi.createActivity,
@@ -116,7 +134,8 @@ export const ActivityConfigPage: React.FC = () => {
   };
 
   const maxPotentialXp =
-    questionCount * XP_REWARDS[difficulty] + ACTIVITY_COMPLETION_BONUS_XP;
+    questionCount * getQuestionXpReward(difficulty, true, currentLevel) +
+    ACTIVITY_COMPLETION_BONUS_XP;
 
   if (subjects.length === 0) {
     return (
@@ -266,16 +285,24 @@ export const ActivityConfigPage: React.FC = () => {
             <label className="block text-sm font-semibold text-slate-800">
               4. Nível de Dificuldade e Recompensa de XP
             </label>
+            <p className="text-xs text-slate-600">
+              Nível atual: {currentLevel}. A dificuldade desbloqueia com a progressão e o XP por acerto cresce a cada nível.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {DIFFICULTY_OPTIONS.map((opt) => {
                 const isSelected = difficulty === opt.value;
+                const isLocked = !isDifficultyUnlocked(opt.value, currentLevel);
+                const rewardLevel = Math.max(currentLevel, opt.unlockLevel);
+                const questionXp = getQuestionXpReward(opt.value, true, rewardLevel);
                 return (
                   <button
                     key={opt.value}
                     type="button"
+                    disabled={isLocked}
                     onClick={() => setDifficulty(opt.value)}
                     className={cn(
                       'text-left p-4 rounded-xl border transition-all flex flex-col justify-between',
+                      isLocked && 'opacity-50 cursor-not-allowed',
                       isSelected
                         ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-600/15'
                         : 'border-slate-200 hover:border-slate-300'
@@ -286,12 +313,17 @@ export const ActivityConfigPage: React.FC = () => {
                         {opt.label}
                       </span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold">
-                        +{opt.xp} XP
+                        +{questionXp} XP/acerto
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-slate-600 leading-relaxed">
                       {opt.desc}
                     </p>
+                    {isLocked && (
+                      <p className="mt-2 text-xs font-semibold text-slate-500">
+                        Desbloqueia no nível {opt.unlockLevel}
+                      </p>
+                    )}
                   </button>
                 );
               })}

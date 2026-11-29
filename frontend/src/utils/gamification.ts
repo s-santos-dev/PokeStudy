@@ -13,17 +13,47 @@ export const XP_REWARDS: Record<ActivityDifficulty, number> = {
 
 export const ACTIVITY_COMPLETION_BONUS_XP = 20;
 
-export const LEVEL_THRESHOLDS: ReadonlyArray<{ level: number; minXp: number }> = [
-  { level: 1, minXp: 0 },
-  { level: 2, minXp: 100 },
-  { level: 3, minXp: 250 },
-  { level: 4, minXp: 450 },
-  { level: 5, minXp: 700 },
-];
+export const MAX_LEVEL = 100;
 
-export function getQuestionXpReward(difficulty: ActivityDifficulty, isCorrect: boolean): number {
+export const DIFFICULTY_UNLOCK_LEVEL: Record<ActivityDifficulty, number> = {
+  easy: 1,
+  medium: 21,
+  hard: 61,
+};
+
+// Preserves the original early-game curve and adds 50 XP to each successive
+// level requirement (Lv. 2: 100, Lv. 3: 250, Lv. 4: 450, Lv. 5: 700).
+export const LEVEL_THRESHOLDS: ReadonlyArray<{ level: number; minXp: number }> =
+  Array.from({ length: MAX_LEVEL }, (_, index) => {
+    const level = index + 1;
+    const previousLevel = level - 1;
+    return {
+      level,
+      minXp: 25 * previousLevel * (previousLevel + 3),
+    };
+  });
+
+export function getQuestionXpReward(
+  difficulty: ActivityDifficulty,
+  isCorrect: boolean,
+  level = 1
+): number {
   if (!isCorrect) return 0;
-  return XP_REWARDS[difficulty] ?? 0;
+  const safeLevel = Math.min(MAX_LEVEL, Math.max(1, Math.floor(level)));
+  return (XP_REWARDS[difficulty] ?? 0) + safeLevel - 1;
+}
+
+export function isDifficultyUnlocked(
+  difficulty: ActivityDifficulty,
+  level: number
+): boolean {
+  return level >= DIFFICULTY_UNLOCK_LEVEL[difficulty];
+}
+
+export function getHighestUnlockedDifficulty(level: number): ActivityDifficulty {
+  if (isDifficultyUnlocked('hard', level)) return 'hard';
+  if (isDifficultyUnlocked('medium', level)) return 'medium';
+  return 'easy';
 }
 
 export function calculateLevelFromXp(totalXp: number): number {
@@ -38,7 +68,7 @@ export function calculateLevelFromXp(totalXp: number): number {
     }
   }
 
-  return currentLevel;
+  return Math.min(MAX_LEVEL, currentLevel);
 }
 
 export function getLevelProgress(totalXp: number): LevelProgressInfo {

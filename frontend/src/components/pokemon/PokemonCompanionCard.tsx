@@ -143,7 +143,7 @@ export const PokemonCompanionCard: React.FC<PokemonCompanionCardProps> = ({
           </span>
           {progress.isMaxLevel ? (
             <span className="text-emerald-700 font-bold">
-              Nível Máximo do MVP Alcançado!
+              Nível 100 alcançado!
             </span>
           ) : (
             <span className="font-mono text-slate-600">
