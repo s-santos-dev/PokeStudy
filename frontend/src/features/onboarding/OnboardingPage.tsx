@@ -71,6 +71,7 @@ export const OnboardingPage: React.FC = () => {
               <button
                 key={poke.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedId(poke.id);
                   if (!nickname) setNickname('');

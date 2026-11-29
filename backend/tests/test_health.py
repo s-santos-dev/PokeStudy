@@ -23,6 +23,12 @@ def test_readiness_health_check_connected(client: TestClient) -> None:
     assert payload["database"] == "connected"
 
 
+def test_versioned_readiness_health_check_connected(client: TestClient) -> None:
+    response = client.get("/api/v1/health/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "connected"}
+
+
 def test_api_v1_status_endpoint(client: TestClient) -> None:
     """GET /api/v1/status deve responder no prefixo padronizado /api/v1."""
     response = client.get("/api/v1/status")

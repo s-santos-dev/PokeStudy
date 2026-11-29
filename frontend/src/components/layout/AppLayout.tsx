@@ -71,7 +71,7 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-[#0e79ff] text-white border-r border-[#0b63d6] z-30">
+      <aside className="hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-[#1d4ed8] text-white border-r border-[#1e40af] z-30">
         <div className="h-16 flex items-center justify-between px-6 border-b border-white/15">
           <Link to="/app/dashboard" className="flex items-center gap-2.5">
             <img
@@ -92,7 +92,7 @@ export const AppLayout: React.FC = () => {
 
         {/* Companion Mini Summary */}
         {species && (
-          <div className="p-4 mx-4 mt-4 rounded-xl border border-white/20 bg-[#0b62d6]">
+            <div className="p-4 mx-4 mt-4 rounded-xl border border-white/20 bg-[#1e40af]">
             <div className="flex items-center gap-3">
               <img
                 src={activeEvolution?.imageUrl || species.imageUrl}

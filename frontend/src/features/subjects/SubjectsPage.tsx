@@ -76,10 +76,11 @@ export const SubjectsPage: React.FC = () => {
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="search"
+            aria-label="Filtrar disciplinas por nome ou ementa"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filtrar disciplinas por nome ou ementa..."
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-300 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2 focus:border-brand-700"
           />
         </div>
         <div className="text-xs font-medium text-slate-600">

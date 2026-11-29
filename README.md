@@ -1,53 +1,76 @@
-# PokéStudy — Plataforma Educacional Gamificada
+# PokéStudy — Plataforma acadêmica gamificada
 
-Repositório monorepo contendo as duas aplicações independentes do **PokéStudy**:
+O **PokéStudy** ajuda estudantes a organizar disciplinas e materiais, gerar questões com IA a partir do próprio conteúdo, praticar com correção explicada e acompanhar o progresso de estudos com XP e um Pokémon companheiro.
 
-- [`frontend/`](./frontend): Aplicação web em **React 18, TypeScript, Vite, Tailwind CSS, Zustand e TanStack Query**.
-- [`backend/`](./backend): API REST em **Python 3.12+, FastAPI, SQLAlchemy 2.0, PostgreSQL, Alembic e Pytest**.
-- [`docs/`](./docs): Documentação técnica de arquitetura e contratos da API.
+## Equipe
 
-O PokéStudy permite que estudantes organizem disciplinas e materiais, gerem atividades de estudo com IA Gemini e acompanhem sua progressão acadêmica com XP e um Pokémon companheiro. Os dados da conta e do estudo são persistidos pela API em PostgreSQL.
+Projeto Integrador. Preencha os nomes e a contribuição individual dos integrantes antes da apresentação. Cada integrante deve registrar commits próprios no repositório; autoria não deve ser simulada.
 
-### Progressão
+## O que funciona
 
-- A progressão vai do nível 1 ao nível 100; o nível 100 começa em **252.450 XP**.
-- A segunda forma do Pokémon é desbloqueada no nível 5 (**700 XP**) e a forma final no nível 10 (**2.700 XP**).
-- Os marcos evolutivos são definidos pelo PokéStudy e usam o catálogo local.
+- React/TypeScript com landing page, cadastro/login, onboarding, dashboard, disciplinas, materiais, atividades e perfil.
+- API FastAPI com autenticação, renovação/revogação de sessão e sincronização autenticada do estado.
+- Gemini em nuvem para gerar questões contextualizadas. `GEMINI_API_KEY` fica somente no backend; o material selecionado é enviado ao provedor.
+- PostgreSQL/Neon para contas, sessões, disciplinas, conteúdos, atividades, questões e metadados de XP/companheiro.
+- Migração Alembic `0004_normalize_academic_data` move as disciplinas, conteúdos e atividades existentes da coluna JSON para entidades relacionadas; XP, histórico e companheiro são preservados.
+- A progressão vai até o nível 100. A segunda forma desbloqueia no nível 5 (700 XP) e a forma final no nível 10 (2.700 XP).
 
-### IA em nuvem
+## Arquitetura
 
-A geração de atividades usa Gemini através do backend. Configure `GEMINI_API_KEY` no ambiente do backend; não coloque essa chave no frontend. Para detalhes de configuração, consulte [`backend/README.md`](./backend/README.md).
-
----
-
-## Execução com Docker Compose (Raiz)
-
-```bash
-# Subir PostgreSQL 16 + Backend FastAPI
-docker compose up -d --build
-
-# Verificar logs do backend
-docker compose logs -f backend
+```text
+React/Vite (Vercel) → FastAPI (Vercel) → PostgreSQL (Neon)
+                                  └────→ Google Gemini
 ```
 
----
+O browser não se conecta diretamente ao banco nem recebe a chave Gemini. Consulte [diagrama e modelo relacional](./docs/database.md), [consultas SQL](./docs/sql/consultas.sql), [guia de apresentação](./docs/apresentacao.md) e [matriz do edital](./docs/relatorio-edital.md).
 
-## Execução Independente em Desenvolvimento
+## Executar localmente
 
-### 1. Backend (`http://localhost:8000`)
+### Backend
 
-```bash
+```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
+Copy-Item .env.example .env
+# Preencha DATABASE_URL, JWT_SECRET_KEY e GEMINI_API_KEY em backend/.env
+alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 2. Frontend (`http://localhost:5173`)
+### Frontend
 
-```bash
+```powershell
 cd frontend
 npm install
+# VITE_API_BASE_URL=http://localhost:8000 está documentado em .env.example
 npm run dev
 ```
+
+Configure `VITE_API_BASE_URL` antes do build quando a API estiver em outro host. Para produção, configure também `CORS_ORIGINS`, `APP_ENV=production`, `DATABASE_URL`, uma `JWT_SECRET_KEY` aleatória com 32 ou mais caracteres e `GEMINI_API_KEY` no ambiente do backend. Nunca publique valores de segredo.
+
+## Testes e verificações
+
+```powershell
+# Backend — testes HTTP com SQLite isolado e regressão da migration
+cd backend
+.\.venv\Scripts\python.exe -m pytest
+
+# Frontend — TypeScript e build de produção
+cd ..\frontend
+npm run build
+```
+
+A API fornece `GET /api/v1/status` e `GET /api/v1/health/ready`. O primeiro verifica a aplicação; o segundo também executa uma consulta de conectividade ao banco.
+
+## Limitações conhecidas
+
+- PDFs têm metadados validados, mas seu texto não é extraído automaticamente. Use um resumo/anotação como material para geração.
+- Questões geradas por IA podem conter erros e devem ser revisadas.
+- O roteiro do edital exige evidência real de `EXPLAIN` antes/depois no banco usado na apresentação; siga [consultas SQL](./docs/sql/consultas.sql), salve a saída e não declare ganho de desempenho sem medi-lo.
+- Atualize os nomes da equipe, links definitivos de produção e capturas identificadas em `docs/evidencias/` antes da defesa.
+
+## Publicação
+
+O repositório GitHub é conectado à Vercel. O build do serviço backend executa `alembic upgrade head`. Após alterar variáveis de ambiente, crie um novo deployment. Verifique `/api/v1/health/ready` e percorra os passos de demonstração no endereço de produção antes de apresentar.

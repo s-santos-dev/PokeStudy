@@ -208,14 +208,15 @@ export const ActivityConfigPage: React.FC = () => {
           {/* Subject & Content Selection */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="activity-subject" className="block text-sm font-semibold text-slate-800">
                 1. Disciplina
               </label>
               <div className="relative">
                 <select
+                  id="activity-subject"
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
                 >
                   {subjects.map((sub) => (
                     <option key={sub.id} value={sub.id}>
@@ -227,7 +228,7 @@ export const ActivityConfigPage: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
+              <label htmlFor="activity-content" className="block text-sm font-semibold text-slate-800">
                 2. Conteúdo de Referência
               </label>
               {filteredContents.length === 0 ? (
@@ -242,9 +243,10 @@ export const ActivityConfigPage: React.FC = () => {
                 </div>
               ) : (
                 <select
+                  id="activity-content"
                   value={contentId}
                   onChange={(e) => setContentId(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-brand-700 focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2"
                 >
                   {filteredContents.map((cnt) => (
                     <option key={cnt.id} value={cnt.id}>
@@ -261,14 +263,15 @@ export const ActivityConfigPage: React.FC = () => {
             <label className="block text-sm font-semibold text-slate-800">
               3. Quantidade de Questões
             </label>
-            <div className="grid grid-cols-4 gap-3">
+            <div role="group" aria-label="Quantidade de questões" className="grid grid-cols-4 gap-3">
               {[3, 4, 5, 6].map((num) => (
                 <button
                   key={num}
                   type="button"
+                  aria-pressed={questionCount === num}
                   onClick={() => setQuestionCount(num)}
                   className={cn(
-                    'py-2.5 px-4 rounded-xl border text-sm font-bold transition-all',
+                    'py-2.5 px-4 rounded-xl border text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2',
                     questionCount === num
                       ? 'border-brand-600 bg-brand-50 text-brand-700 ring-2 ring-brand-600/15'
                       : 'border-slate-200 text-slate-700 hover:border-slate-300'
@@ -288,7 +291,7 @@ export const ActivityConfigPage: React.FC = () => {
             <p className="text-xs text-slate-600">
               Nível atual: {currentLevel}. A dificuldade desbloqueia com a progressão e o XP por acerto cresce a cada nível.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div role="group" aria-label="Nível de dificuldade" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {DIFFICULTY_OPTIONS.map((opt) => {
                 const isSelected = difficulty === opt.value;
                 const isLocked = !isDifficultyUnlocked(opt.value, currentLevel);
@@ -298,10 +301,11 @@ export const ActivityConfigPage: React.FC = () => {
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={isSelected}
                     disabled={isLocked}
                     onClick={() => setDifficulty(opt.value)}
                     className={cn(
-                      'text-left p-4 rounded-xl border transition-all flex flex-col justify-between',
+                      'text-left p-4 rounded-xl border transition-all flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2',
                       isLocked && 'opacity-50 cursor-not-allowed',
                       isSelected
                         ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-600/15'
@@ -335,16 +339,17 @@ export const ActivityConfigPage: React.FC = () => {
             <label className="block text-sm font-semibold text-slate-800">
               5. Tipo de Questão
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div role="group" aria-label="Formato das questões" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {FORMAT_OPTIONS.map((opt) => {
                 const isSelected = format === opt.value;
                 return (
                   <button
                     key={opt.value}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setFormat(opt.value)}
                     className={cn(
-                      'text-left p-4 rounded-xl border transition-all',
+                      'text-left p-4 rounded-xl border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2',
                       isSelected
                         ? 'border-brand-600 bg-brand-50/70 ring-2 ring-brand-600/15'
                         : 'border-slate-200 hover:border-slate-300'

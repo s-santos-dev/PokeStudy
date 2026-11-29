@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { cn } from '@/utils/cn';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -9,7 +9,9 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, hint, id, ...props }, ref) => {
-    const inputId = id || props.name;
+    const generatedId = useId();
+    const inputId = id || props.name || `input-${generatedId}`;
+    const messageId = `${inputId}-message`;
 
     return (
       <div className="w-full space-y-1.5">
@@ -24,22 +26,24 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? messageId : undefined}
           className={cn(
-            'w-full h-10 px-3.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0',
+            'w-full h-10 px-3.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
             error
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 hover:border-slate-400 focus:border-brand-600 focus:ring-brand-600/20',
+              ? 'border-red-400 focus:border-red-700 focus-visible:ring-red-700'
+              : 'border-slate-300 hover:border-slate-400 focus:border-brand-700 focus-visible:ring-brand-700',
             'disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed',
             className
           )}
           {...props}
         />
         {error ? (
-          <p className="text-xs font-medium text-red-600" role="alert">
+          <p id={messageId} className="text-xs font-medium text-red-700" role="alert">
             {error}
           </p>
         ) : hint ? (
-          <p className="text-xs text-slate-600">{hint}</p>
+          <p id={messageId} className="text-xs text-slate-700">{hint}</p>
         ) : null}
       </div>
     );
@@ -57,7 +61,9 @@ export interface TextareaProps
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, label, error, hint, id, ...props }, ref) => {
-    const textareaId = id || props.name;
+    const generatedId = useId();
+    const textareaId = id || props.name || `textarea-${generatedId}`;
+    const messageId = `${textareaId}-message`;
 
     return (
       <div className="w-full space-y-1.5">
@@ -72,22 +78,24 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           ref={ref}
           id={textareaId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? messageId : undefined}
           className={cn(
-            'w-full p-3.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0',
+            'w-full p-3.5 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
             error
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-500/20'
-              : 'border-slate-300 hover:border-slate-400 focus:border-brand-600 focus:ring-brand-600/20',
+              ? 'border-red-400 focus:border-red-700 focus-visible:ring-red-700'
+              : 'border-slate-300 hover:border-slate-400 focus:border-brand-700 focus-visible:ring-brand-700',
             'disabled:bg-slate-100 disabled:text-slate-500',
             className
           )}
           {...props}
         />
         {error ? (
-          <p className="text-xs font-medium text-red-600" role="alert">
+          <p id={messageId} className="text-xs font-medium text-red-700" role="alert">
             {error}
           </p>
         ) : hint ? (
-          <p className="text-xs text-slate-600">{hint}</p>
+          <p id={messageId} className="text-xs text-slate-700">{hint}</p>
         ) : null}
       </div>
     );

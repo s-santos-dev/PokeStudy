@@ -1,88 +1,48 @@
-# PokéStudy — Plataforma Educacional Gamificada
+# PokéStudy — frontend
 
-O **PokéStudy** é uma plataforma acadêmica gamificada voltada para estudantes universitários. O estudante organiza suas disciplinas e materiais de estudo, gera atividades interativas com IA em nuvem e evolui seu companheiro Pokémon conforme acumula pontos de experiência (XP).
+Aplicação React para estudantes organizarem disciplinas e materiais, gerarem
+questões pelo backend Gemini e acompanharem XP e evolução do Pokémon. O estado
+de estudo é hidratado e sincronizado com a API autenticada; `localStorage` é um
+cache do navegador, não a fonte principal do progresso.
 
-> **IA de atividades:** a geração chama o backend FastAPI, que usa a API Google Gemini em nuvem por padrão. Configure `GEMINI_API_KEY` somente no backend. O Ollama continua disponível como opção de desenvolvimento local.
+## Stack
 
----
+React 18, TypeScript, Vite, Tailwind CSS, React Router, Zustand, TanStack Query,
+React Hook Form, Zod e Lucide.
 
-## Tecnologias Utilizadas
+## Fluxos
 
-- **React 18** + **TypeScript**
-- **Vite** (Build & Dev Server)
-- **Tailwind CSS** (Design System e responsividade)
-- **React Router v6** (Roteamento público, guardas de autenticação e onboarding)
-- **Zustand** (Gerenciamento de estado global com middleware `persist`)
-- **TanStack Query** (Orquestração assíncrona de mutações e serviços simulados)
-- **React Hook Form** + **Zod** (Validação tipada de formulários)
-- **Lucide React** (Iconografia consistente)
+- `/`: apresentação pública e prévia interativa.
+- `/register`, `/login`, `/onboarding`: conta e seleção do Pokémon inicial.
+- `/app/dashboard`, `/app/subjects`, `/app/subjects/:subjectId`: painel, disciplinas e materiais.
+- `/app/activities/new`, `/app/activities/:activityId/play`, `/app/activities/:activityId/result`: gerar, responder e revisar atividades.
+- `/app/profile`: perfil, XP e evolução.
 
----
+## Executar
 
-## Funcionalidades
-
-1. **Landing Page Pública (`/`)**: Apresentação da proposta de valor, prévia interativa de questão, vitrine dos 3 Pokémon iniciais e acesso rápido de demonstração.
-2. **Autenticação via API (`/login` e `/register`)**:
-   - Cadastro e login no backend, com senha nunca persistida pelo navegador.
-   - Sessão restaurada ao reabrir o app, refresh token em cookie HttpOnly e logout que revoga a sessão.
-   - Perfil acadêmico sincronizado pela API e troca de senha com encerramento das outras sessões.
-3. **Onboarding — Laboratório Pokémon (`/onboarding`)**:
-   - Seleção entre **Charmander** (Fogo), **Squirtle** (Água) e **Bulbasaur** (Planta), com definição de apelido opcional e visualização da linha evolutiva.
-4. **Dashboard Acadêmico (`/app/dashboard`)**:
-   - Card do Pokémon companheiro com nível, estágio evolutivo e barra de progresso de XP.
-   - Indicadores acadêmicos (total de disciplinas, atividades concluídas, taxa de acertos e XP total).
-   - Listagem de disciplinas, atividades recentes e barra de ações rápidas.
-5. **Gerenciamento de Disciplinas (`/app/subjects`)**:
-   - CRUD completo (criar, listar, filtrar, editar e excluir) com escolha de cor e ícone temático.
-6. **Conteúdos de Estudo (`/app/subjects/:subjectId`)**:
-   - Cadastro, leitura, edição e exclusão de resumos, anotações e metadados de arquivos `.PDF` validados. O texto de PDFs não é extraído automaticamente.
-7. **Configuração e Geração de Atividades com Gemini (`/app/activities/new`)**:
-   - Seleção de disciplina, material de referência, quantidade de questões (3 a 6), dificuldade (`Fácil`, `Médio`, `Difícil`) e formato (`Múltipla Escolha`, `Verdadeiro ou Falso`, `Discursiva`, `Misto`).
-8. **Resolução Interativa (`/app/activities/:activityId/play`)**:
-   - Resolução passo a passo com bloqueio de avanço sem resposta, correção imediata, explicação pedagógica comentada e contabilização parcial de XP.
-9. **Resultado da Atividade (`/app/activities/:activityId/result`)**:
-   - Resumo de acertos, erros, percentual de aproveitamento, XP conquistado, evolução do Pokémon e gabarito comentado questão a questão.
-10. **Perfil e Progressão (`/app/profile`)**:
-    - Edição de dados acadêmicos, roadmap evolutivo, troca opcional de companheiro, histórico detalhado de XP e histórico de atividades.
-
----
-
-## Regras do Sistema de Gamificação (`src/utils/gamification.ts`)
-
-| Evento | Recompensa base |
-| :--- | :--- |
-| Questão **Fácil** correta | `+10 XP` |
-| Questão **Média** correta | `+20 XP` |
-| Questão **Difícil** correta | `+30 XP` |
-| **Bônus de Conclusão** de Atividade | `+20 XP` |
-| Resposta incorreta | `0 XP` |
-
-Questões corretas recebem XP adicional conforme o nível atual. A curva de níveis vai até o nível 100, com exigência crescente de XP.
-
-### Níveis e Evolução
-
-- **Nível 1**: `0 XP` — estágio inicial (Charmander / Squirtle / Bulbasaur).
-- **Nível 5**: `700 XP` — segunda forma (Charmeleon / Wartortle / Ivysaur).
-- **Nível 10**: `2.700 XP` — forma final (Charizard / Blastoise / Venusaur).
-- **Nível máximo**: `100` (`252.450 XP`).
-
-Os marcos de evolução são regras do PokéStudy e não dependem de serviços externos.
-
----
-
-## Como Executar o Projeto
-
-```bash
-# 1. Instalar dependências
+```powershell
 npm install
-
-# 2. Configurar GEMINI_API_KEY e iniciar o backend (consulte ../backend/README.md)
-# Configure o banco PostgreSQL, aplique `alembic upgrade head` e mantenha a API ativa.
-# Para uma API hospedada fora do localhost, defina VITE_API_BASE_URL antes do build.
-
-# 3. Iniciar servidor de desenvolvimento
+Copy-Item .env.example .env.local
+# Em desenvolvimento, .env.example usa http://localhost:8000 como backend.
 npm run dev
-
-# 4. Gerar build de produção e validar tipagem TypeScript
-npm run build
 ```
+
+Configure e execute o backend conforme [`../backend/README.md`](../backend/README.md).
+`VITE_API_BASE_URL` aponta para a API e é pública; nunca coloque chaves ou URLs
+com senhas neste arquivo. Gere a versão de produção com `npm run build`.
+
+## IA e privacidade
+
+O frontend envia ao backend o material selecionado para geração. O backend envia
+o conteúdo ao provedor Gemini. Evite dados pessoais ou confidenciais; revise as
+respostas porque a IA pode errar. A chave Gemini existe somente no backend.
+
+Arquivos PDF são validados e têm metadados associados ao material, mas não têm
+extração automática de texto. Informe um resumo ou ementa para gerar questões.
+
+## XP e acessibilidade
+
+Nível máximo 100; segunda forma no nível 5 (700 XP), forma final no nível 10
+(2.700 XP). Formulários associam labels e erros; controles têm estado selecionado
+sem depender só da cor, foco visível, modal com contenção de foco e suporte a
+Escape, além de respeito a `prefers-reduced-motion`.

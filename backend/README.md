@@ -80,9 +80,16 @@ instalado no projeto. Para desenvolvimento local, coloque a variável em
 `backend/.env`; em um host de backend, cadastre-a como variável secreta do
 serviço. O frontend não deve receber `DATABASE_URL`.
 
-> **Estado atual:** a migration de autenticação cria `users` e `auth_sessions`,
-> mas disciplinas, materiais e atividades ainda não têm tabelas. O frontend
-> continua salvando esses dados no `localStorage`.
+As migrations criam `users`, `auth_sessions`, `user_study_states`, `subjects`,
+`study_contents`, `study_activities` e `activity_questions`. A migration
+`0004_normalize_academic_data` migra os registros legados da coluna JSON para
+tabelas relacionadas, preservando XP, histórico e Pokémon. O endpoint autenticado
+`/api/v1/study-state` valida as relações e grava cada snapshot numa transação.
+O JSON de `user_study_states` mantém apenas os metadados de XP e companheiro.
+
+No Vercel, o serviço de API executa `alembic upgrade head` durante o build.
+Se a migration falhar, o build falha antes de publicar a versão. Em outros
+ambientes, execute `alembic upgrade head` manualmente.
 
 ## Autenticação
 
@@ -101,6 +108,7 @@ a chave de desenvolvimento nem publique segredos no GitHub.
 - **ReDoc:** http://localhost:8000/redoc
 - **Liveness Probe:** http://localhost:8000/health
 - **Readiness Probe:** http://localhost:8000/health/ready
+- **Readiness no rewrite do Vercel:** `/api/v1/health/ready`
 
 ---
 
@@ -108,5 +116,9 @@ a chave de desenvolvimento nem publique segredos no GitHub.
 
 ```bash
 cd backend
-pytest
+python -m pytest
 ```
+
+Os testes usam SQLite em memória/temporário. Cobrem autenticação, isolamento,
+integridade referencial, gravação/remoção de estado e backfill da migration com
+dados fictícios; não acessam Neon.

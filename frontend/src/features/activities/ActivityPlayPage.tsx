@@ -178,10 +178,11 @@ export const ActivityPlayPage: React.FC = () => {
                 <button
                   key={idx}
                   type="button"
+                  aria-pressed={selectedInput === option}
                   disabled={isAlreadyAnswered}
                   onClick={() => setSelectedInput(option)}
                   className={cn(
-                    'w-full text-left p-4 rounded-xl border text-sm transition-all flex items-center justify-between gap-3',
+                    'w-full text-left p-4 rounded-xl border text-sm transition-all flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-700 focus-visible:ring-offset-2',
                     optionStyle
                   )}
                 >
