@@ -13,22 +13,23 @@ integrantes.
 | Modal acessível | Corrigido | Nome/descrição, foco inicial, contenção por Tab e fechamento por Escape. |
 | Contraste da navegação | Corrigido | Sidebar escurecida para razão aproximada de 6,7:1 com texto branco. |
 | Três tabelas, relações e integridade | Implementado | Mais de três entidades; FKs para conta, disciplina, conteúdo e atividade. |
-| Migrar dados existentes | Implementado e testado | Migration Alembic `0004`; ensaio de backfill preserva questões, XP e Pokémon. |
+| Migrar dados existentes | Aplicado e validado no Neon | Revisão `0004_normalize_academic_data`; 4 tabelas criadas, 3 disciplinas, 2 conteúdos e 1 atividade migrados; os 4 estados antigos permanecem preservados. |
 | CRUD e persistência | Implementado | Snapshot GET/PUT autenticado persiste entidades relacionais em transação. |
 | Isolamento e validação do backend | Implementado e testado | Rejeita referências quebradas e restringe sincronização à conta. |
 | SQL JOIN e filtro/ordem | Preparado | [`sql/consultas.sql`](./sql/consultas.sql). Execute e capture a saída no Neon. |
 | Índice e análise EXPLAIN | Índice implementado; evidência manual pendente | Índices compostos em migration; obter EXPLAIN real antes/depois e guardar em `evidencias/`. |
 | IA real, contextual e protegida | Implementado no código | Endpoint Gemini exige sessão; chave só no backend; interface informa limites/erro. Confirmar chamada real em produção. |
 | README e instruções de execução | Atualizado | README raiz, front-end e backend descrevem stack, variáveis, limites e testes. |
-| Migração automática na Vercel | Configurada | `buildCommand = "alembic upgrade head"`; confirmar o deployment e readiness após publicação. |
+| Inicialização/migração na Vercel | Ajustada; novo deploy pendente | Migração removida do build porque o build não conecta ao Neon. A revisão 0004 já foi aplicada no Neon; o próximo deploy publicará o código compatível com esse esquema. |
 | Testes e build | Passaram localmente | 11 testes backend; build de produção frontend. |
 | Histórico com integrantes diferentes | Depende da equipe | O histórico atual não prova commits de cada integrante. Cada pessoa deve registrar e explicar contribuições reais. |
 | Relatório e imagens identificadas | Estrutura pronta; capturas pendentes | Use [`evidencias/README.md`](./evidencias/README.md) e salve capturas reais da defesa. |
 
 ## Resultado
 
-O núcleo funcional e técnico foi implementado e tem testes locais. A versão só
-fica **comprovada para entrega** quando forem anexadas a saída real de EXPLAIN,
-o teste da chamada Gemini em produção, a confirmação da migration no Neon, as
-capturas do deploy e as contribuições reais de todos os integrantes. Essas
-evidências não podem ser fabricadas por automação local.
+O núcleo funcional e técnico foi implementado e tem testes locais. A revisão
+0004 foi aplicada e validada no Neon. Ainda é necessário publicar o código
+compatível e confirmar a prontidão da API em produção. Para a apresentação,
+também faltam saídas reais de EXPLAIN, uma chamada Gemini validada em produção,
+capturas reais do deploy e as contribuições de cada integrante. Essas evidências
+dependem do ambiente e da equipe e não podem ser fabricadas por automação local.
