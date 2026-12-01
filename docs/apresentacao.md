@@ -12,8 +12,8 @@ separadas e confira a cota Gemini. Não use material confidencial.
 | 3:30–5:00 | Gerar uma atividade real, responder uma questão | React envia conteúdo à API; a chave Gemini fica no servidor; saída precisa revisão. |
 | 5:00–6:00 | Resultado e XP | Correção, XP por resposta, bônus, níveis e evolução em 5/10. |
 | 6:00–7:30 | Diagrama, migration e SQL JOIN | Mostre as FKs, consultas e índice; execute EXPLAIN em banco de demonstração. |
-| 7:30–8:30 | GitHub, build, testes e Vercel | Mostre commits reais da equipe, testes e `/api/v1/health/ready`. |
-| 8:30–10:00 | Perguntas | Cada integrante responde pela parte que implementou. |
+| 7:30–8:30 | GitHub, build, testes e Vercel | Mostre o histórico de commits do projeto individual, os testes e `/api/v1/health/ready`. |
+| 8:30–10:00 | Perguntas | Explique as decisões e a implementação de cada parte do sistema. |
 
 ## Demonstração do CRUD e do banco
 
@@ -32,11 +32,9 @@ separadas e confira a cota Gemini. Não use material confidencial.
 4. Explique que o material passa pelo backend e chega ao Gemini, que usa cota e
    pode cometer erros. Não mostre a chave no vídeo ou nas capturas.
 
-## Checklist da equipe antes da defesa
+## Checklist individual antes da defesa
 
-- [ ] Substituir a seção da equipe no README pelos nomes reais e contribuições.
-- [ ] Cada integrante publicar commits próprios e explicar seu trabalho.
-- [ ] Aplicar a migration ao banco de produção e confirmar `/api/v1/health/ready`.
+- [ ] Confirmar que a migration 0004 está aplicada e que `/api/v1/health/ready` está saudável.
 - [ ] Testar login, cadastro com uma conta fictícia, persistência, CRUD e Gemini.
 - [ ] Produzir resultados verdadeiros de EXPLAIN e capturas com legenda.
 - [ ] Abrir o deploy em desktop e celular; navegar com teclado e conferir foco.

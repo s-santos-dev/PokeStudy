@@ -58,14 +58,14 @@ O backend chama a API Google Gemini pela rota
 [Google AI Studio](https://aistudio.google.com/apikey) e configure-a no backend como
 `GEMINI_API_KEY` (ou `AI_API_KEY` por compatibilidade). Os padrões são `AI_PROVIDER=gemini`,
 `AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`, `AI_MODEL=gemini-3.1-flash-lite` e
-`AI_TIMEOUT_SECONDS=180`.
+`AI_TIMEOUT_SECONDS=55`. A chamada Gemini é limitada a no máximo 55 segundos, mesmo se a variável receber um valor maior.
 
 No Vercel, adicione `GEMINI_API_KEY` como variável secreta para Production e faça
 um novo deploy. Nunca salve a chave no frontend ou no GitHub. O endpoint permanece
 protegido por autenticação. O Google AI Studio oferece cota gratuita sujeita a
 limites e disponibilidade; confira os termos de dados e a cota do seu projeto.
 
-O Ollama segue disponível para desenvolvimento local: configure
+O Ollama também está disponível para desenvolvimento local: configure
 `AI_PROVIDER=ollama`, `AI_BASE_URL=http://localhost:11434` e o modelo baixado no
 Ollama. Com Docker Compose, use `AI_BASE_URL=http://host.docker.internal:11434`.
 O texto do material vai do navegador ao backend e dali ao provedor configurado.
@@ -87,9 +87,12 @@ tabelas relacionadas, preservando XP, histórico e Pokémon. O endpoint autentic
 `/api/v1/study-state` valida as relações e grava cada snapshot numa transação.
 O JSON de `user_study_states` mantém apenas os metadados de XP e companheiro.
 
-No Vercel, o serviço de API executa `alembic upgrade head` durante o build.
-Se a migration falhar, o build falha antes de publicar a versão. Em outros
-ambientes, execute `alembic upgrade head` manualmente.
+No Vercel, a configuração atual do serviço serverless não executa migrations
+automaticamente. Antes de uma publicação que altere o schema, configure a
+`DATABASE_URL` do Neon no ambiente local e execute `alembic upgrade head` a
+partir desta pasta. A migration `0004_normalize_academic_data` já foi aplicada
+no banco de produção. O `Dockerfile`, quando usado fora da Vercel, executa
+`alembic upgrade head` ao iniciar o contêiner.
 
 ## Autenticação
 

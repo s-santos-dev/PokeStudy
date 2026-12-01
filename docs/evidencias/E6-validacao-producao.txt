@@ -1,6 +1,5 @@
 E6 — Validação da versão publicada
 Data: 2026-12-01
-Commit implantado: 28ad8d6 (main)
 Deploy Vercel: Ready / Production
 URL de produção: https://zippy-tuba-m3k1jlx-s-santos-devs-projects.vercel.app/
 URL de deployment: https://zippy-tuba-m3k1jlx-qoi17ogyf-s-santos-devs-projects.vercel.app/

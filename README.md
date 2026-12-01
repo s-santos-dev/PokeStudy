@@ -2,9 +2,9 @@
 
 O **PokéStudy** ajuda estudantes a organizar disciplinas e materiais, gerar questões com IA a partir do próprio conteúdo, praticar com correção explicada e acompanhar o progresso de estudos com XP e um Pokémon companheiro.
 
-## Equipe
+## Autoria
 
-Projeto Integrador. Preencha os nomes e a contribuição individual dos integrantes antes da apresentação. Cada integrante deve registrar commits próprios no repositório; autoria não deve ser simulada.
+Projeto integrador individual desenvolvido por **Simão Santos**. O histórico do Git registra as alterações feitas pelo autor; não há integrantes ou contribuições fictícias.
 
 ## O que funciona
 
@@ -14,6 +14,11 @@ Projeto Integrador. Preencha os nomes e a contribuição individual dos integran
 - PostgreSQL/Neon para contas, sessões, disciplinas, conteúdos, atividades, questões e metadados de XP/companheiro.
 - Migração Alembic `0004_normalize_academic_data` move as disciplinas, conteúdos e atividades existentes da coluna JSON para entidades relacionadas; XP, histórico e companheiro são preservados.
 - A progressão vai até o nível 100. A segunda forma desbloqueia no nível 5 (700 XP) e a forma final no nível 10 (2.700 XP).
+
+## Acesso público
+
+- **Aplicação:** [PokéStudy na Vercel](https://zippy-tuba-m3k1jlx-s-santos-devs-projects.vercel.app/)
+- **Saúde da API e conexão com o banco:** [health check](https://zippy-tuba-m3k1jlx-s-santos-devs-projects.vercel.app/api/v1/health/ready)
 
 ## Arquitetura
 
@@ -48,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Configure `VITE_API_BASE_URL` antes do build quando a API estiver em outro host. Para produção, configure também `CORS_ORIGINS`, `APP_ENV=production`, `DATABASE_URL`, uma `JWT_SECRET_KEY` aleatória com 32 ou mais caracteres e `GEMINI_API_KEY` no ambiente do backend. Nunca publique valores de segredo.
+Configure `VITE_API_BASE_URL` antes do build quando a API estiver em outro host. Para produção, configure também `CORS_ORIGINS`, `APP_ENV=production`, `DATABASE_URL`, uma `JWT_SECRET_KEY` aleatória com 32 ou mais caracteres e `GEMINI_API_KEY` no ambiente do backend. A geração Gemini tem timeout máximo de 55 segundos. Nunca publique valores de segredo.
 
 ## Testes e verificações
 
@@ -69,8 +74,8 @@ A API fornece `GET /api/v1/status` e `GET /api/v1/health/ready`. O primeiro veri
 - PDFs têm metadados validados, mas seu texto não é extraído automaticamente. Use um resumo/anotação como material para geração.
 - Questões geradas por IA podem conter erros e devem ser revisadas.
 - O roteiro do edital exige evidência real de `EXPLAIN` antes/depois no banco usado na apresentação; siga [consultas SQL](./docs/sql/consultas.sql), salve a saída e não declare ganho de desempenho sem medi-lo.
-- Atualize os nomes da equipe, links definitivos de produção e capturas identificadas em `docs/evidencias/` antes da defesa.
+- A geração válida do Gemini e o EXPLAIN antes/depois no Neon ainda precisam de suas evidências finais. Consulte `docs/evidencias/README.md` para o estado atualizado de cada item.
 
 ## Publicação
 
-O repositório GitHub é conectado à Vercel. O build do serviço backend executa `alembic upgrade head`. Após alterar variáveis de ambiente, crie um novo deployment. Verifique `/api/v1/health/ready` e percorra os passos de demonstração no endereço de produção antes de apresentar.
+O repositório GitHub está conectado à Vercel; alterações enviadas à branch `main` iniciam uma publicação. A implantação atual usa o serviço serverless definido em `vercel.toml` e não executa automaticamente as migrations Alembic. Antes de publicar uma alteração de schema, configure `DATABASE_URL` no terminal e aplique `alembic upgrade head` a partir da pasta `backend`. A migration `0004_normalize_academic_data` já foi aplicada no Neon de produção. Depois de alterar variáveis na Vercel, faça um novo deployment e confira o [health check](https://zippy-tuba-m3k1jlx-s-santos-devs-projects.vercel.app/api/v1/health/ready).
