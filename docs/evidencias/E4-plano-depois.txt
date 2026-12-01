@@ -1,0 +1,16 @@
+CREATE INDEX
+ANALYZE
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..32.56 rows=20 width=73) (actual time=0.137..0.149 rows=20.00 loops=1)
+   Buffers: shared hit=8 read=3
+   ->  Index Scan Backward using ix_study_activities_subject_created on study_activities  (cost=0.42..25151.56 rows=15653 width=73) (actual time=0.134..0.146 rows=20.00 loops=1)
+         Index Cond: (subject_id = 'subject-demo-01'::text)
+         Index Searches: 1
+         Buffers: shared hit=8 read=3
+ Planning:
+   Buffers: shared hit=62 read=1
+ Planning Time: 0.496 ms
+ Execution Time: 0.185 ms
+(10 rows)
+

@@ -1,0 +1,18 @@
+
+> pokestudy-frontend@1.0.0 build
+> tsc -b && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 1674 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.91 kB │ gzip:   0.53 kB
+dist/assets/index-C1s-k7h3.css   39.92 kB │ gzip:   7.25 kB
+dist/assets/index-4CT4F2KI.js   504.74 kB │ gzip: 148.41 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.46s

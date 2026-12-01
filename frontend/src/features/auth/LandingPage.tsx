@@ -28,8 +28,8 @@ export const LandingPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+          <Link to="/" className="shrink-0 flex items-center gap-2.5">
             <img
               src="/icons/pokestudy-mark.svg"
               alt="Logo PokéStudy"
@@ -52,7 +52,7 @@ export const LandingPage: React.FC = () => {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="shrink-0 flex items-center gap-3">
             {isAuthenticated ? (
               <Button
                 variant="primary"
@@ -61,14 +61,14 @@ export const LandingPage: React.FC = () => {
                 }
                 rightIcon={<ArrowRight className="w-4 h-4" />}
               >
-                Acessar Plataforma
+                <span className="hidden sm:inline">Acessar Plataforma</span>
               </Button>
             ) : (
               <>
                 <Link to="/login">
                   <Button variant="ghost">Entrar</Button>
                 </Link>
-                <Link to="/register">
+                <Link to="/register" className="hidden sm:block">
                   <Button variant="primary">Criar Conta</Button>
                 </Link>
               </>
@@ -90,13 +90,13 @@ export const LandingPage: React.FC = () => {
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/10"
         />
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6 animate-enter">
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15] text-balance">
+        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="min-w-0 lg:col-span-7 space-y-6 animate-enter">
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15] text-balance">
               Transforme sua rotina universitária em uma jornada de evolução.
             </h1>
 
-            <p className="text-lg text-slate-200 max-w-2xl leading-relaxed">
+            <p className="break-words text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
               O PokéStudy organiza suas disciplinas, converte anotações e materiais de aula em listas de exercícios interativas e evolui seu companheiro Pokémon a cada questão dominada.
             </p>
 
@@ -115,26 +115,26 @@ export const LandingPage: React.FC = () => {
               </Link>
             </div>
 
-            <div className="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 text-xs text-slate-300">
-              <div>
-                <p className="text-lg font-extrabold text-white">+10 a +30 XP</p>
+            <div className="w-full min-w-0 pt-4 grid grid-cols-3 gap-2 sm:gap-4 max-w-lg border-t border-white/15 text-xs text-slate-300">
+              <div className="min-w-0">
+                <p className="text-base sm:text-lg font-extrabold text-white">+10 a +30 XP</p>
                 <p>Por questão resolvida com acerto</p>
               </div>
-              <div>
-                <p className="text-lg font-extrabold text-white">3 Estágios</p>
+              <div className="min-w-0">
+                <p className="text-base sm:text-lg font-extrabold text-white">3 Estágios</p>
                 <p>De evolução por companheiro</p>
               </div>
-              <div>
-                <p className="text-lg font-extrabold text-white">100% Ativo</p>
+              <div className="min-w-0">
+                <p className="text-base sm:text-lg font-extrabold text-white">100% Ativo</p>
                 <p>Estudo orientado a resolução</p>
               </div>
             </div>
           </div>
 
           {/* Interactive Preview Card */}
-          <div id="demonstracao" className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-elevated space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div id="demonstracao" className="w-full min-w-0 lg:col-span-5">
+            <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-6 shadow-elevated space-y-5">
+              <div className="flex flex-col items-start gap-3 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
                   <img
                     src={STARTER_POKEMON_CATALOG.charmander.imageUrl}

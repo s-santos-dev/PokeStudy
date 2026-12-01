@@ -1,0 +1,26 @@
+DROP INDEX
+ANALYZE
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9406.56..9408.89 rows=20 width=73) (actual time=154.985..161.410 rows=20.00 loops=1)
+   Buffers: shared hit=6219
+   ->  Gather Merge  (cost=9406.56..11299.49 rows=16253 width=73) (actual time=154.981..161.403 rows=20.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=6219
+         ->  Sort  (cost=8406.53..8423.46 rows=6772 width=73) (actual time=18.461..18.462 rows=6.67 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 30kB
+               Buffers: shared hit=6219
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on study_activities  (cost=0.00..8226.33 rows=6772 width=73) (actual time=0.007..16.766 rows=5333.33 loops=3)
+                     Filter: (subject_id = 'subject-demo-01'::text)
+                     Rows Removed by Filter: 128000
+                     Buffers: shared hit=6143
+ Planning:
+   Buffers: shared hit=62
+ Planning Time: 0.523 ms
+ Execution Time: 161.483 ms
+(20 rows)
+

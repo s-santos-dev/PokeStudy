@@ -134,12 +134,17 @@ async def _generate_with_gemini(
         "contents": [{"role": "user", "parts": [{"text": _build_prompt(request)}]}],
         "generationConfig": {
             "temperature": 0.2,
+            "maxOutputTokens": 8192,
+            "thinkingConfig": {"thinkingLevel": "MINIMAL"},
             "responseMimeType": "application/json",
             "responseSchema": _gemini_response_schema(request),
         },
     }
     try:
-        async with httpx.AsyncClient(timeout=settings.ai_timeout_seconds) as client:
+        # Keep one generation below Vercel's function deadline. Gemini 3 models
+        # otherwise can spend minutes thinking before the function is terminated.
+        request_timeout = min(settings.ai_timeout_seconds, 55)
+        async with httpx.AsyncClient(timeout=request_timeout) as client:
             # Structured output can still violate cross-field rules (for example,
             # a multiple-choice item with no options). Give Gemini one repair turn.
             repair_hint = ""
@@ -232,6 +237,11 @@ async def _generate_with_gemini(
         else:
             message = "A API Gemini não conseguiu gerar uma resposta válida."
         raise AIProviderUnavailableError(message) from exc
+    except httpx.TimeoutException as exc:
+        logger.warning("Gemini API request timed out after %ss", request_timeout)
+        raise AIProviderUnavailableError(
+            "A Gemini excedeu o limite de 55 segundos. Tente novamente em instantes."
+        ) from exc
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise AIProviderUnavailableError("A API Gemini não conseguiu gerar uma resposta válida.") from exc
 

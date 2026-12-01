@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>E4 — Plano depois do índice</title><style>body{margin:0;padding:24px 30px;background:#101820;color:#f8fafc;font:15px Segoe UI,Arial,sans-serif}h1{font-size:24px;margin:0 0 10px}.meta{color:#aaa;margin-bottom:10px}.query{font:14px Consolas,monospace;color:#a7f3d0;margin:8px 0 14px}.notice{color:#ffc977;font-size:14px;margin:8px 0 16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.3 Consolas,monospace;background:#191919;border:1px solid #333;border-radius:8px;padding:14px;margin:0}</style><h1>Plano depois do índice</h1><div class="meta">PostgreSQL 18.3 • Base isolada de demonstração • 400.000 registros fictícios</div><div class="query">SELECT … FROM study_activities WHERE subject_id='subject-demo-01' ORDER BY created_at DESC LIMIT 20; · EXPLAIN (ANALYZE, BUFFERS)</div><div class="notice">Após criar ix_study_activities_subject_created: a consulta usa Index Scan Backward. · Medição local ilustrativa, não representa benchmark do Neon/produção.</div><pre>CREATE INDEX
+ANALYZE
+                                                                                    QUERY PLAN                                                                                    
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..32.56 rows=20 width=73) (actual time=0.137..0.149 rows=20.00 loops=1)
+   Buffers: shared hit=8 read=3
+   -&gt;  Index Scan Backward using ix_study_activities_subject_created on study_activities  (cost=0.42..25151.56 rows=15653 width=73) (actual time=0.134..0.146 rows=20.00 loops=1)
+         Index Cond: (subject_id = &#39;subject-demo-01&#39;::text)
+         Index Searches: 1
+         Buffers: shared hit=8 read=3
+ Planning:
+   Buffers: shared hit=62 read=1
+ Planning Time: 0.496 ms
+ Execution Time: 0.185 ms
+(10 rows)
+
+</pre></html>
+
