@@ -1,0 +1,21 @@
+E6 — Validação da versão publicada
+Data: 2026-12-01
+Commit implantado: 28ad8d6 (main)
+Deploy Vercel: Ready / Production
+URL de produção: https://zippy-tuba-m3k1jlx-s-santos-devs-projects.vercel.app/
+URL de deployment: https://zippy-tuba-m3k1jlx-qoi17ogyf-s-santos-devs-projects.vercel.app/
+
+Health check do deployment:
+GET /api/v1/health/ready -> {"status":"ready","database":"connected"}
+
+Health check do domínio de produção:
+GET /api/v1/health/ready -> {"status":"ready","database":"connected"}
+
+Inspeção responsiva da landing pública:
+Viewport: 390 x 844 CSS px
+document.documentElement.scrollWidth: 382 px
+document.body.scrollWidth: 382 px
+Resultado: sem overflow horizontal; os elementos principais e seções estavam disponíveis no DOM.
+
+Limite: esta inspeção foi registrada via DOM/viewport; não foi salva captura PNG móvel
+do domínio. A captura E6-celular-responsivo.png é do preview local.
