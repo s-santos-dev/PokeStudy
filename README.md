@@ -27,7 +27,7 @@ React/Vite (Vercel) → FastAPI (Vercel) → PostgreSQL (Neon)
                                   └────→ Google Gemini
 ```
 
-O browser não se conecta diretamente ao banco nem recebe a chave Gemini. Consulte [diagrama e modelo relacional](./docs/database.md), [consultas SQL](./docs/sql/consultas.sql), [guia de apresentação](./docs/apresentacao.md) e [matriz do edital](./docs/relatorio-edital.md).
+O browser não se conecta diretamente ao banco nem recebe a chave Gemini. Consulte o [relatório técnico completo](./docs/relatorio-tecnico.md), [diagrama e modelo relacional](./docs/database.md), [consultas SQL](./docs/sql/consultas.sql), [guia de apresentação](./docs/apresentacao.md) e [matriz do edital](./docs/relatorio-edital.md).
 
 ## Executar localmente
 
