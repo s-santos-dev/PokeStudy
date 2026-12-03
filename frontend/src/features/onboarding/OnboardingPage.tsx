@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { STARTER_POKEMON_CATALOG } from '@/services/mocks/seedData';
 import { StarterPokemonId } from '@/types/domain';
-import { usePokemonStore } from '@/store/usePokemonStore';
+import { getCustomPokemonNickname, usePokemonStore } from '@/store/usePokemonStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -24,7 +24,9 @@ export const OnboardingPage: React.FC = () => {
   const [selectedId, setSelectedId] = useState<StarterPokemonId>(
     companion?.speciesId || 'charmander'
   );
-  const [nickname, setNickname] = useState<string>(companion?.nickname || '');
+  const [nickname, setNickname] = useState<string>(
+    getCustomPokemonNickname(companion) || ''
+  );
   const [isConfirming, setIsConfirming] = useState(false);
 
   const starters = Object.values(STARTER_POKEMON_CATALOG);
@@ -33,7 +35,7 @@ export const OnboardingPage: React.FC = () => {
 
   const handleConfirmSelection = () => {
     setIsConfirming(true);
-    selectPokemon(selectedId, nickname.trim() || activePokemon.name);
+    selectPokemon(selectedId, nickname.trim() || undefined);
     setTimeout(() => {
       navigate('/app/dashboard');
     }, 750);

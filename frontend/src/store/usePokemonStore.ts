@@ -20,7 +20,7 @@ export const usePokemonStore = create<PokemonState>()(
         set({
           companion: {
             speciesId,
-            nickname: nickname?.trim() || STARTER_POKEMON_CATALOG[speciesId].name,
+            nickname: nickname?.trim() || undefined,
             selectedAt: new Date().toISOString(),
           },
         });
@@ -32,9 +32,7 @@ export const usePokemonStore = create<PokemonState>()(
           return {
             companion: {
               ...state.companion,
-              nickname:
-                nickname.trim() ||
-                STARTER_POKEMON_CATALOG[state.companion.speciesId].name,
+              nickname: nickname.trim() || undefined,
             },
           };
         });
@@ -55,3 +53,14 @@ export const usePokemonStore = create<PokemonState>()(
     }
   )
 );
+
+/** Treat the starter species name saved by older versions as an unset nickname. */
+export function getCustomPokemonNickname(
+  companion: CompanionPokemonState | null | undefined
+): string | undefined {
+  const nickname = companion?.nickname?.trim();
+  if (!nickname || !companion) return undefined;
+
+  const starterName = STARTER_POKEMON_CATALOG[companion.speciesId]?.name;
+  return nickname === starterName ? undefined : nickname;
+}

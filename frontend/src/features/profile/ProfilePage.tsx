@@ -9,7 +9,7 @@ import {
   Save,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { usePokemonStore } from '@/store/usePokemonStore';
+import { getCustomPokemonNickname, usePokemonStore } from '@/store/usePokemonStore';
 import { useGamificationStore } from '@/store/useGamificationStore';
 import { useAcademicStore } from '@/store/useAcademicStore';
 import { STARTER_POKEMON_CATALOG } from '@/services/mocks/seedData';
@@ -39,7 +39,9 @@ export const ProfilePage: React.FC = () => {
   const [name, setName] = useState(user?.name || '');
   const [course, setCourse] = useState(user?.course || '');
   const [institution, setInstitution] = useState(user?.institution || '');
-  const [nickname, setNickname] = useState(companion?.nickname || '');
+  const [nickname, setNickname] = useState(
+    getCustomPokemonNickname(companion) || ''
+  );
   const [savedNotice, setSavedNotice] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -59,9 +61,7 @@ export const ProfilePage: React.FC = () => {
         course: course.trim() || user?.course,
         institution: institution.trim() || user?.institution,
       });
-      if (nickname.trim()) {
-        updateNickname(nickname.trim());
-      }
+      updateNickname(nickname);
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 3000);
     } catch (error) {
@@ -94,8 +94,8 @@ export const ProfilePage: React.FC = () => {
   };
 
   const handleSwitchStarter = (id: StarterPokemonId) => {
-    selectPokemon(id, STARTER_POKEMON_CATALOG[id].name);
-    setNickname(STARTER_POKEMON_CATALOG[id].name);
+    selectPokemon(id);
+    setNickname('');
   };
 
   return (

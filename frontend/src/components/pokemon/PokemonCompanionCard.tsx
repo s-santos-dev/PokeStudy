@@ -41,6 +41,9 @@ export const PokemonCompanionCard: React.FC<PokemonCompanionCardProps> = ({
   const evolution = getActiveEvolutionStage(species, progress.level);
   const stages = species.evolutions;
   const activeStage = evolution;
+  const displayName = nickname?.trim() && nickname.trim() !== species.name
+    ? nickname.trim()
+    : activeStage.name;
 
   const ElementIcon =
     species.element === 'Fogo'
@@ -89,7 +92,7 @@ export const PokemonCompanionCard: React.FC<PokemonCompanionCardProps> = ({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-xl font-bold text-slate-900">
-                {nickname || activeStage.name}
+                {displayName}
               </h3>
               <span
                 className={cn(

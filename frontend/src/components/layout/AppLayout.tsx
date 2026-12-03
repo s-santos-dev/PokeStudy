@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
-import { usePokemonStore } from '@/store/usePokemonStore';
+import { getCustomPokemonNickname, usePokemonStore } from '@/store/usePokemonStore';
 import { useGamificationStore } from '@/store/useGamificationStore';
 import { getActiveEvolutionStage, getLevelProgress } from '@/utils/gamification';
 import { cn } from '@/utils/cn';
@@ -54,6 +54,8 @@ export const AppLayout: React.FC = () => {
   const activeEvolution = species
     ? getActiveEvolutionStage(species, levelInfo.level)
     : null;
+  const displayPokemonName =
+    getCustomPokemonNickname(companion) || activeEvolution?.name || species?.name;
 
   useEffect(() => {
     if (!lastXpToast) return;
@@ -112,7 +114,7 @@ export const AppLayout: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-bold text-white truncate">
-                    {companion?.nickname || activeEvolution?.name || species.name}
+                    {displayPokemonName}
                   </p>
                   <span className="text-xs font-bold text-slate-950 bg-amber-400 px-2 py-0.5 rounded-md">
                     Nv. {levelInfo.level}
@@ -264,7 +266,7 @@ export const AppLayout: React.FC = () => {
                   )}
                 </p>
                 <p className="text-xs text-emerald-100">
-                  Seu companheiro {companion?.nickname || species?.name} absorveu a experiência de estudo.
+                  Seu companheiro {displayPokemonName} absorveu a experiência de estudo.
                 </p>
               </div>
             </div>
